@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Savings">
-<meta name="theme-color" content="#E8EFEB" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0C1310" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E8EFEB">
+<meta name="color-scheme" content="light only">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
@@ -28,25 +28,7 @@
   --shadow:0 1px 2px rgba(18,40,30,.04), 0 10px 28px rgba(18,40,30,.06);
   --font:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r:22px;
-  color-scheme:light;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#0C1310; --surface:#141E1A; --surface-2:#1B2722; --line:#24332D; --card-line:#1F2C27;
-    --ink:#E6EFEA; --muted:#93A39C; --accent:#3ECB97; --accent-ink:#03251A; --accent-soft:#173528;
-    --ring:#3ECB97; --ring-track:#22312B; --good:#3ECB97; --good-soft:#173528;
-    --bad:#FF8A78; --bad-soft:#3B1F1A; --bar-out:#FF7A66; --grey-bar:#27352F;
-    --amber:#F2BC4F; --amber-soft:#3A2E12; --violet-soft:#2A2240; --blue-soft:#1B2A3D;
-    --shadow:none; color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#0C1310; --surface:#141E1A; --surface-2:#1B2722; --line:#24332D; --card-line:#1F2C27;
-  --ink:#E6EFEA; --muted:#93A39C; --accent:#3ECB97; --accent-ink:#03251A; --accent-soft:#173528;
-  --ring:#3ECB97; --ring-track:#22312B; --good:#3ECB97; --good-soft:#173528;
-  --bad:#FF8A78; --bad-soft:#3B1F1A; --bar-out:#FF7A66; --grey-bar:#27352F;
-  --amber:#F2BC4F; --amber-soft:#3A2E12; --violet-soft:#2A2240; --blue-soft:#1B2A3D;
-  --shadow:none; color-scheme:dark;
+  color-scheme:light only;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -175,6 +157,17 @@ details[open] .chev{transform:rotate(90deg)}
 .bar-row .track{grid-column:1 / -1;height:7px;background:var(--ring-track);border-radius:99px;overflow:hidden}
 .bar-row .track i{display:block;height:100%;background:var(--ring);border-radius:99px}
 .subhead{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:2px}
+
+/* Savings this month */
+.svrows{display:flex;flex-direction:column}
+.svrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0}
+.svrow + .svrow{border-top:1px solid var(--line)}
+.svrow span{display:flex;flex-direction:column;font-weight:600;font-size:.9rem}
+.svrow small{font-size:.74rem;color:var(--muted);font-weight:500}
+.svrow b{font-weight:800;font-size:1.02rem;white-space:nowrap}
+.svrow b.pos{color:var(--good)} .svrow b.neg{color:var(--bad)} .svrow b.dim{color:var(--muted);font-weight:600;font-size:.86rem}
+.svpct{display:flex;justify-content:space-between;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.svpct b{color:var(--ink);font-weight:800}
 
 /* Budget */
 .linkbtn{font:inherit;font-weight:700;font-size:.85rem;border:0;background:var(--accent-soft);color:var(--accent);padding:7px 12px;border-radius:99px;cursor:pointer}
@@ -335,7 +328,21 @@ details[open] .chev{transform:rotate(90deg)}
         <div class="small muted" id="roomHint">After setting aside your savings target</div>
       </div>
       <div class="meter" id="spendMeter" aria-hidden="true"><i id="spendBar" style="width:0%"></i></div>
-      <div class="split num"><span>Saved this month <b id="tSaved">$0.00</b></span><span class="muted" id="tTarget">Target $170.00</span></div>
+    </section>
+
+    <section class="card" aria-label="Savings this month">
+      <h2 id="svTitle">Savings</h2>
+      <div class="svrows num">
+        <div class="svrow"><span>Savings target<small id="svTargetSub">from your plan</small></span><b id="tTarget">$170.00</b></div>
+        <div class="svrow"><span>Projected savings<small>income minus budget</small></span><b id="svProj">–</b></div>
+        <div class="svrow"><span>Actual savings<small>income minus spent</small></span><b id="tSaved">$0.00</b></div>
+        <div class="svrow"><span>Ahead / (behind) target</span><b id="svAhead">–</b></div>
+      </div>
+      <div>
+        <div class="svpct"><span>Target reached</span><b class="num" id="svPct">0%</b></div>
+        <div class="meter" aria-hidden="true"><i id="svBar" style="width:0%"></i></div>
+      </div>
+      <div class="proj" id="svNote"></div>
     </section>
 
     <section class="card" aria-label="Budget">
@@ -346,7 +353,6 @@ details[open] .chev{transform:rotate(90deg)}
           <div><span>Spent</span><b id="budSpent">$0.00</b></div>
           <div><span id="budLeftLbl">Left</span><b id="budLeft">$0.00</b></div>
         </div>
-        <div class="proj" id="budProj"></div>
         <div class="list" id="budList"></div>
       </div>
       <div id="budEmpty" hidden>
@@ -394,6 +400,15 @@ details[open] .chev{transform:rotate(90deg)}
       <div class="goal-note"><span class="plan-dot"></span>Dot = where the plan says you should be now</div>
     </section>
 
+    <section class="card" aria-label="Year-end projection">
+      <div>
+        <div class="eyebrow">Projected savings by December 31</div>
+        <div class="room-v num" id="yProj">$4,000.00</div>
+      </div>
+      <div class="proj" id="yProjNote"></div>
+      <div class="small muted">Counts your budget for months that have paychecks and a budget, your actual numbers for months with paychecks but no budget, and your plan targets for months you haven't started.</div>
+    </section>
+
     <div class="seg" role="tablist" aria-label="Chart">
       <button type="button" role="tab" id="segBars" aria-selected="true">In &amp; out</button>
       <button type="button" role="tab" id="segLine" aria-selected="false">Saved total</button>
@@ -415,7 +430,7 @@ details[open] .chev{transform:rotate(90deg)}
     </section>
 
     <section class="card" id="lineCard" hidden>
-      <div class="legend"><span><i class="sw" style="background:var(--ring)"></i>Actually saved</span><span><i class="sw" style="background:var(--muted)"></i>Plan</span></div>
+      <div class="legend"><span><i class="sw" style="background:var(--ring)"></i>Actually saved</span><span><i class="sw" style="background:var(--muted)"></i>Plan</span><span><i class="sw" style="background:var(--amber)"></i>Projected</span></div>
       <svg class="chart" id="chart" role="img" aria-label="Total saved by month compared with the plan"></svg>
     </section>
 
@@ -794,7 +809,7 @@ function renderMonth() {
   mt.className = isSummer(cur) ? "pill summer" : "pill neutral";
   mt.textContent = `${isSummer(cur) ? "Summer" : "Regular"} month · save ${money(t)}`;
   $("tIncome").textContent = money(inc); $("tSpent").textContent = money(sp);
-  $("tSaved").textContent = money(sv); $("tTarget").textContent = "Target " + money(t);
+  renderSavings(inc, sp, t);
 
   const room = inc - t - sp, rv = $("roomV"), hint = $("roomHint");
   if (inc <= 0) {
@@ -856,6 +871,42 @@ function renderMonth() {
   renderBudget(inc, t);
 }
 
+/* ---------- render: savings this month (like the SAVINGS block in Excel) ---------- */
+function renderSavings(inc, sp, t) {
+  $("svTitle").textContent = `Savings in ${MONTHS[cur - 1]}`;
+  $("tTarget").textContent = money(t);
+  $("svTargetSub").textContent = isSummer(cur) ? "summer month, from your plan" : "regular month, from your plan";
+  const set = (id, text, cls) => { const e = $(id); e.textContent = text; e.className = cls || ""; };
+  const hasB = hasBudget(cur), proj = inc - budgetTotal(cur), act = inc - sp;
+  if (inc <= 0) set("svProj", "Add paychecks", "dim");
+  else if (!hasB) set("svProj", "Set a budget", "dim");
+  else set("svProj", money(proj), proj >= t - 0.005 ? "pos" : "neg");
+  if (inc <= 0 && sp <= 0) { set("tSaved", money(0)); set("svAhead", "–", "dim"); }
+  else {
+    set("tSaved", money(act), act >= t - 0.005 ? "pos" : act < 0 ? "neg" : "");
+    const diff = act - t;
+    set("svAhead", diff >= 0 ? `+${money(diff)}` : `(${money(-diff)})`, diff >= 0 ? "pos" : "neg");
+  }
+  const pct = t > 0 ? Math.max(0, act / t * 100) : 0;
+  $("svPct").textContent = (inc > 0 || sp > 0 ? Math.round(pct) : 0) + "%";
+  $("svBar").style.width = (inc > 0 || sp > 0 ? Math.min(100, pct) : 0) + "%";
+  const note = $("svNote");
+  if (inc > 0 && hasB) projText(note, inc, budgetTotal(cur), t);
+  else if (inc > 0) { note.className = "proj none"; note.textContent = "Set a budget below to see what you'll save if you stick to it."; }
+  else note.textContent = "";
+}
+
+/* ---------- year-end projection ---------- */
+// Each month counts as: income minus the bigger of budget or spending (budget and paychecks entered),
+// actual savings (paychecks entered, no budget), or the plan target (no paychecks yet).
+function projMonth(m) {
+  const inc = income(m), sp = spent(m);
+  if (inc > 0 && hasBudget(m)) return inc - Math.max(budgetTotal(m), sp);
+  if (inc > 0) return inc - sp;
+  return target(m);
+}
+function projSeries() { const out = []; let t = S.settings.start; for (let m = 1; m <= 12; m++) { t += projMonth(m); out.push(t); } return out; }
+
 /* ---------- render: budget card ---------- */
 // "If you stick to this budget" line, shared by the card and the editor.
 function projText(box, inc, budgeted, t) {
@@ -880,7 +931,6 @@ function renderBudget(inc, t) {
   $("budTotal").textContent = money(total); $("budSpent").textContent = money(sp);
   $("budLeftLbl").textContent = left >= 0 ? "Left" : "Over";
   $("budLeft").textContent = money(Math.abs(left)); $("budLeft").classList.toggle("neg", left < 0);
-  projText($("budProj"), inc, total, t);
   const list = $("budList"); list.replaceChildren();
   const cats = [...CATS, ...Object.keys({ ...b, ...by }).filter(c => !CATS.includes(c))];
   for (const c of cats) {
@@ -990,7 +1040,7 @@ function renderLine(planned, actual, la) {
   const s = S.settings, svg = $("chart"); svg.replaceChildren();
   const W = chartWidth(svg), H = 220, L = 44, R = 10, T = 16, B = 26;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
-  const maxV = Math.max(s.goal, ...actual.slice(0, la || 0), 1);
+  const maxV = Math.max(s.goal, ...actual.slice(0, la || 0), ...projSeries(), 1);
   const top = Math.ceil(maxV / 1000) * 1000;
   const x = i => L + i * (W - L - R) / 11, y = v => T + (H - T - B) * (1 - Math.max(0, v) / top);
   for (let v = 0; v <= top; v += top / 4) {
@@ -999,6 +1049,8 @@ function renderLine(planned, actual, la) {
   }
   MSHORT.forEach((mn, i) => { const t = svgEl(svg, "text", { x: x(i), y: H - 7, "text-anchor": "middle", "font-size": 11, fill: "var(--muted)" }); t.textContent = mn[0]; });
   svgEl(svg, "polyline", { points: planned.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: "var(--muted)", "stroke-width": 2, "stroke-dasharray": "5 5" });
+  const proj = projSeries();
+  svgEl(svg, "polyline", { points: proj.map((v, i) => `${x(i)},${y(v)}`).join(" "), fill: "none", stroke: "var(--amber)", "stroke-width": 2, "stroke-dasharray": "2 4", "stroke-linecap": "round" });
   if (la) {
     const pts = actual.slice(0, la).map((v, i) => `${x(i)},${y(v)}`);
     svgEl(svg, "polygon", { points: `${x(0)},${y(0)} ${pts.join(" ")} ${x(la - 1)},${y(0)}`, fill: "var(--ring)", opacity: 0.14 });
@@ -1014,6 +1066,12 @@ function renderYear() {
   $("ringBigPct").textContent = Math.max(0, Math.floor(p.frac * 100)) + "%";
   $("heroAmt").textContent = money(p.tot);
   $("heroSub").textContent = p.tot >= s.goal ? `of ${money(s.goal)} · Goal reached!` : `of ${money(s.goal)} · ${money(s.goal - p.tot)} to go`;
+  const proj = projSeries(), yEnd = proj[11], note = $("yProjNote");
+  $("yProj").textContent = money(yEnd);
+  note.className = "proj" + (yEnd >= s.goal - 0.005 ? "" : " short");
+  note.textContent = yEnd >= s.goal - 0.005
+    ? (yEnd - s.goal < 0.005 ? `Right on your ${short$(s.goal)} goal.` : `On pace to beat your ${short$(s.goal)} goal by ${money(yEnd - s.goal)}.`)
+    : `On pace to fall ${money(s.goal - yEnd)} short of your ${short$(s.goal)} goal.`;
 
   $("segBars").setAttribute("aria-selected", String(yearChart === "bars"));
   $("segLine").setAttribute("aria-selected", String(yearChart === "line"));
@@ -1094,7 +1152,7 @@ function show(v) {
 }
 
 /* ---------- wiring ---------- */
-CATS.forEach((c, i) => $("fCat").append(el("option", { value: c, text: EMOJI[i] + "  " + c })));
+CATS.forEach(c => $("fCat").append(el("option", { value: c, text: c })));
 const lastCat = lsGet(KEY_CAT); if (lastCat && CATS.includes(lastCat)) $("fCat").value = lastCat; else $("fCat").value = "Groceries";
 function defaultDate() {
   const t = new Date();

@@ -176,6 +176,42 @@ details[open] .chev{transform:rotate(90deg)}
 .bar-row .track i{display:block;height:100%;background:var(--ring);border-radius:99px}
 .subhead{font-size:.8rem;font-weight:700;color:var(--muted);margin-top:2px}
 
+/* Budget */
+.linkbtn{font:inherit;font-weight:700;font-size:.85rem;border:0;background:var(--accent-soft);color:var(--accent);padding:7px 12px;border-radius:99px;cursor:pointer}
+#budBody{display:flex;flex-direction:column;gap:14px}
+.budstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.budstats > div{background:var(--surface-2);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.budstats span{font-size:.72rem;font-weight:600;color:var(--muted)}
+.budstats b{font-size:1rem;font-weight:800;overflow-wrap:anywhere}
+.budstats b.neg{color:var(--bad)}
+.proj{font-size:.86rem;font-weight:600;border-radius:14px;padding:10px 12px;background:var(--good-soft);color:var(--good)}
+.proj.short{background:var(--amber-soft);color:var(--amber)}
+.proj.none{background:var(--surface-2);color:var(--muted)}
+.proj:empty{display:none}
+.brow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0}
+.brow + .brow{border-top:1px solid var(--line)}
+.brow .cat-ico{grid-row:1 / span 3}
+.brow .bname{font-weight:700;overflow-wrap:anywhere;line-height:1.25}
+.brow .bleft{font-weight:800;font-size:.86rem;text-align:right;white-space:nowrap;color:var(--good)}
+.brow .bleft.over{color:var(--bad)} .brow .bleft.nob{color:var(--muted);font-weight:600}
+.brow .btrack{grid-column:2 / -1;height:7px;background:var(--ring-track);border-radius:99px;overflow:hidden}
+.brow .btrack i{display:block;height:100%;background:var(--ring);border-radius:99px}
+.brow .btrack i.over{background:var(--bar-out)}
+.brow .bsub{grid-column:2 / -1;font-size:.78rem;color:var(--muted)}
+.sheet.tall{overflow:hidden}
+.budrows{flex:1;min-height:0;overflow:auto;margin:0 -18px;padding:0 18px;-webkit-overflow-scrolling:touch}
+.bedit{display:grid;grid-template-columns:auto minmax(0,1fr) 116px;gap:10px;align-items:center;padding:7px 0}
+.bedit + .bedit{border-top:1px solid var(--line)}
+.bedit .bname{font-weight:600;font-size:.9rem;line-height:1.25;color:var(--ink)}
+.bedit .bspent{font-size:.74rem;color:var(--muted);font-weight:500}
+.bedit input{padding-top:9px;padding-bottom:9px}
+.bedit input.bad{border-color:var(--bad)}
+.budfoot{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.budfoot-row{display:flex;justify-content:space-between;gap:10px}
+.budfoot-row b{font-size:1.1rem;font-weight:800}
+.cathint{font-size:.84rem;font-weight:600;border-radius:12px;padding:9px 12px;background:var(--surface-2);color:var(--muted)}
+.cathint.ok{background:var(--good-soft);color:var(--good)} .cathint.over{background:var(--bad-soft);color:var(--bad)}
+
 /* Year */
 .hero{align-items:center;text-align:center;gap:10px}
 .hero .big{font-size:2rem}
@@ -302,6 +338,26 @@ details[open] .chev{transform:rotate(90deg)}
       <div class="split num"><span>Saved this month <b id="tSaved">$0.00</b></span><span class="muted" id="tTarget">Target $170.00</span></div>
     </section>
 
+    <section class="card" aria-label="Budget">
+      <div class="card-head"><h2 id="budTitle">Budget</h2><button class="linkbtn" type="button" id="budEdit">Edit budget</button></div>
+      <div id="budBody">
+        <div class="budstats num">
+          <div><span>Budgeted</span><b id="budTotal">$0.00</b></div>
+          <div><span>Spent</span><b id="budSpent">$0.00</b></div>
+          <div><span id="budLeftLbl">Left</span><b id="budLeft">$0.00</b></div>
+        </div>
+        <div class="proj" id="budProj"></div>
+        <div class="list" id="budList"></div>
+      </div>
+      <div id="budEmpty" hidden>
+        <div class="empty" id="budEmptyText">No budget for this month yet.</div>
+        <div class="btns" style="margin-top:10px">
+          <button class="btn" type="button" id="budSet">Set a budget</button>
+          <button class="btn soft" type="button" id="budCopyQuick" hidden>Copy last month's budget</button>
+        </div>
+      </div>
+    </section>
+
     <details class="card" id="payBox">
       <summary><div><h2>Paychecks</h2><div class="small muted" id="paySum">Type the take-home amount from each pay stub</div></div><span class="chev">›</span></summary>
       <div id="payList"></div>
@@ -321,8 +377,7 @@ details[open] .chev{transform:rotate(90deg)}
       <h2 id="topTitle">Top spends</h2>
       <div class="tip" id="tip" hidden><span class="cat-ico" aria-hidden="true">💡</span><span id="tipText"></span></div>
       <div class="top3" id="top3"></div>
-      <div class="subhead" id="allCatsHead" hidden>All categories</div>
-      <div class="bars" id="catBars"></div>
+      <div class="empty" id="topEmpty">Your biggest spending categories show up here as you log expenses.</div>
     </section>
   </main>
 
@@ -421,6 +476,27 @@ details[open] .chev{transform:rotate(90deg)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<!-- BUDGET SHEET -->
+<div class="sheet-bg" id="budBg" hidden>
+  <section class="sheet tall" role="dialog" aria-modal="true" aria-labelledby="budSheetTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><h2 id="budSheetTitle" style="font-size:1.2rem">Budget</h2><button class="close" type="button" id="budClose" aria-label="Close">✕</button></div>
+    <div class="small muted" style="margin-top:-6px">How much you plan to spend in each category. Leave a category empty if you don't plan to spend on it.</div>
+    <button class="btn soft" type="button" id="budCopy" hidden>Copy last month's budget</button>
+    <div class="budrows" id="budRows"></div>
+    <div class="budfoot num">
+      <div class="budfoot-row"><span>Total budgeted</span><b id="bfTotal">$0.00</b></div>
+      <div class="budfoot-row muted small"><span id="bfIncLbl">Income this month</span><span id="bfInc">$0.00</span></div>
+      <div class="proj" id="bfProj"></div>
+      <div class="msg err" id="budMsg" role="status"></div>
+      <div class="row2">
+        <button class="btn ghost" type="button" id="budCancel">Cancel</button>
+        <button class="btn" type="button" id="budSave">Save budget</button>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- ADD EXPENSE SHEET -->
 <div class="sheet-bg" id="sheetBg" hidden>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -434,6 +510,7 @@ details[open] .chev{transform:rotate(90deg)}
         <label for="fCat">Category <select id="fCat"></select></label>
         <label for="fDate">Date <input id="fDate" type="date" min="2027-01-01" max="2027-12-31"></label>
       </div>
+      <div class="cathint num" id="catHint" hidden></div>
       <label for="fNote">Note (optional) <input id="fNote" type="text" maxlength="120" placeholder="e.g. Foodland run" autocomplete="off"></label>
       <button class="btn" type="submit" id="addBtn">Add expense</button>
       <div class="msg" id="addMsg" role="status"></div>
@@ -493,7 +570,7 @@ const APP_ID = "rocky-savings-2027", BACKUP_FORMAT = 1;
 /* ---------- state ---------- */
 const S = { settings: { ...DEFAULTS, summerMonths: [...DEFAULTS.summerMonths] }, months: {} };
 const mk = m => String(m).padStart(2, "0");
-const monthDoc = m => (S.months[mk(m)] ||= { checks: {}, other: 0, expenses: [] });
+const monthDoc = m => { const d = (S.months[mk(m)] ||= { checks: {}, other: 0, expenses: [], budget: {} }); d.budget ||= {}; return d; };
 const today = new Date();
 let cur = today.getFullYear() === 2027 ? today.getMonth() + 1 : 1;
 let ySel = cur;
@@ -549,6 +626,11 @@ function regTarget() {
 function target(m) { return isSummer(m) ? S.settings.summerTarget : regTarget(); }
 function income(m) { const d = S.months[mk(m)]; if (!d) return 0; return Object.values(d.checks || {}).reduce((a, b) => a + (Number(b) || 0), 0) + (Number(d.other) || 0); }
 function spent(m) { const d = S.months[mk(m)]; return d ? (d.expenses || []).reduce((a, e) => a + (Number(e.amt) || 0), 0) : 0; }
+function budgetOf(m) { const d = S.months[mk(m)]; return (d && d.budget) || {}; }
+function budgetTotal(m) { return Object.values(budgetOf(m)).reduce((a, b) => a + (Number(b) || 0), 0); }
+function hasBudget(m) { return budgetTotal(m) > 0; }
+function spentBy(m) { const by = {}, d = S.months[mk(m)]; for (const e of (d && d.expenses) || []) by[e.cat] = (by[e.cat] || 0) + (Number(e.amt) || 0); return by; }
+function prevBudgetMonth(m) { for (let i = m - 1; i >= 1; i--) if (hasBudget(i)) return i; return 0; }
 function hasData(m) { const d = S.months[mk(m)]; return !!d && (income(m) > 0 || (d.expenses || []).length > 0); }
 function saved(m) { return income(m) - spent(m); }
 function savedToDate() { let t = S.settings.start; for (let m = 1; m <= 12; m++) t += saved(m); return t; }
@@ -596,7 +678,15 @@ function cleanState(o) {
       return { id: typeof e.id === "string" && e.id ? e.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
         ts: okNum(e.ts) ? e.ts : 0, date: e.date, cat: e.cat.trim().slice(0, 60), amt: cents(e.amt), note: (e.note || "").slice(0, 120) };
     });
-    months[key] = { checks, other: cents(other), expenses: exps };
+    const budget = {};
+    if (d.budget != null) {
+      if (!isObj(d.budget)) bad(`The budget for ${name} isn't valid.`);
+      for (const [c, v] of Object.entries(d.budget)) {
+        if (!c.trim() || c.length > 60 || !okNum(v)) bad(`The budget for ${name} isn't valid.`);
+        if (v > 0) budget[c] = cents(v);
+      }
+    }
+    months[key] = { checks, other: cents(other), expenses: exps, budget };
     expenses += exps.length;
     const mi = Object.values(checks).reduce((a, b) => a + b, 0) + other, ms = exps.reduce((a, e) => a + e.amt, 0);
     inc += mi; sp += ms;
@@ -762,17 +852,115 @@ function renderMonth() {
       : TIPS[topCat] || (inc > 0 ? `You have ${money(room)} left to spend after your savings target. Nice work staying on plan.` : "Add this month's paychecks to see how your spending fits the plan.");
     tip.hidden = false;
   } else tip.hidden = true;
-  const bars = $("catBars"); bars.replaceChildren();
-  $("allCatsHead").hidden = rows.length < 2;
-  if (!rows.length) bars.append(el("div", { class: "empty", text: "Your spending breaks down here by category as you log it." }));
-  if (rows.length >= 2) {
-    const max = rows[0][1];
-    for (const [c, v] of rows) {
-      const tr = el("div", { class: "track" }, el("i", { style: `width:${Math.max(2, v / max * 100)}%` }));
-      bars.append(el("div", { class: "bar-row" }, el("span", { text: EMOJI[catIdx(c)] ? EMOJI[catIdx(c)] + "  " + c : c }), el("strong", { class: "num", text: money(v) }), tr));
+  $("topEmpty").hidden = !!rows.length;
+  renderBudget(inc, t);
+}
+
+/* ---------- render: budget card ---------- */
+// "If you stick to this budget" line, shared by the card and the editor.
+function projText(box, inc, budgeted, t) {
+  box.className = "proj";
+  if (inc <= 0) { box.classList.add("none"); box.textContent = "Add this month's paychecks to see what this budget saves."; return; }
+  const proj = inc - budgeted;
+  if (proj >= t - 0.005) box.textContent = `Sticking to this budget saves ${money(proj)}. That's ${proj - t < 0.005 ? "exactly" : money(proj - t) + " more than"} your ${money(t)} target.`;
+  else { box.classList.add("short"); box.textContent = `Sticking to this budget saves ${money(Math.max(0, proj))}. That's ${money(t - proj)} short of your ${money(t)} target.`; }
+}
+function renderBudget(inc, t) {
+  const b = budgetOf(cur), by = spentBy(cur), any = hasBudget(cur);
+  $("budTitle").textContent = `${MONTHS[cur - 1]} budget`;
+  $("budBody").hidden = !any; $("budEmpty").hidden = any; $("budEdit").hidden = !any;
+  const prev = prevBudgetMonth(cur);
+  if (!any) {
+    $("budEmptyText").textContent = `No budget for ${MONTHS[cur - 1]} yet. Set how much you plan to spend in each category.`;
+    $("budCopyQuick").hidden = !prev;
+    if (prev) $("budCopyQuick").textContent = `Copy ${MONTHS[prev - 1]}'s budget`;
+    return;
+  }
+  const total = budgetTotal(cur), sp = spent(cur), left = total - sp;
+  $("budTotal").textContent = money(total); $("budSpent").textContent = money(sp);
+  $("budLeftLbl").textContent = left >= 0 ? "Left" : "Over";
+  $("budLeft").textContent = money(Math.abs(left)); $("budLeft").classList.toggle("neg", left < 0);
+  projText($("budProj"), inc, total, t);
+  const list = $("budList"); list.replaceChildren();
+  const cats = [...CATS, ...Object.keys({ ...b, ...by }).filter(c => !CATS.includes(c))];
+  for (const c of cats) {
+    const bud = Number(b[c]) || 0, s = by[c] || 0;
+    if (!bud && !s) continue;
+    let right, sub, bar = null;
+    if (bud) {
+      const l = bud - s, over = l < -0.005;
+      right = el("div", { class: "bleft num" + (over ? " over" : ""), text: over ? `${money(-l)} over` : `${money(l)} left` });
+      sub = `${money(s)} of ${money(bud)}`;
+      bar = el("div", { class: "btrack" }, el("i", { class: over ? "over" : "", style: `width:${Math.min(100, Math.max(s > 0 ? 3 : 0, s / bud * 100))}%` }));
+    } else {
+      right = el("div", { class: "bleft num nob", text: "No budget" });
+      sub = `${money(s)} spent, not in the budget`;
     }
+    list.append(el("div", { class: "brow" }, catIcon(c), el("div", { class: "bname", text: c }), right, bar, el("div", { class: "bsub num", text: sub })));
   }
 }
+
+/* ---------- budget editor ---------- */
+let budDraft = null;
+function openBudget(copyFrom) {
+  const src = copyFrom ? budgetOf(copyFrom) : budgetOf(cur);
+  budDraft = {}; for (const [c, v] of Object.entries(src)) budDraft[c] = v;
+  $("budSheetTitle").textContent = `${MONTHS[cur - 1]} budget`;
+  const prev = prevBudgetMonth(cur);
+  $("budCopy").hidden = !prev; if (prev) $("budCopy").textContent = `Copy ${MONTHS[prev - 1]}'s budget`;
+  $("budCopy").dataset.from = prev || "";
+  buildBudRows(); $("budMsg").textContent = "";
+  openSheet("budBg");
+  if (copyFrom) toast(`Copied ${MONTHS[copyFrom - 1]}'s budget. Change anything, then tap Save.`);
+}
+function buildBudRows() {
+  const rows = $("budRows"); rows.replaceChildren();
+  const by = spentBy(cur), cats = [...CATS, ...Object.keys(budDraft).filter(c => !CATS.includes(c))];
+  for (const c of cats) {
+    const v = budDraft[c];
+    const inp = el("input", { class: "num", type: "text", inputmode: "decimal", placeholder: "0.00", "aria-label": "Budget for " + c, "data-cat": c, value: v ? Number(v).toFixed(2) : "" });
+    inp.addEventListener("input", updateBudFoot);
+    inp.addEventListener("change", () => { const n = parseMoney(inp.value); if (!Number.isNaN(n)) inp.value = n > 0 ? n.toFixed(2) : ""; });
+    const s = by[c];
+    rows.append(el("div", { class: "bedit" }, catIcon(c, 36),
+      el("div", { style: "min-width:0" }, el("div", { class: "bname", text: c }), s ? el("div", { class: "bspent num", text: `${money(s)} spent so far` }) : null),
+      el("div", { class: "money-in" }, el("span", { text: "$" }), inp)));
+  }
+  updateBudFoot();
+}
+function readBudRows() {
+  const out = {}; let ok = true;
+  for (const inp of $("budRows").querySelectorAll("input")) {
+    const n = parseMoney(inp.value), badv = Number.isNaN(n);
+    inp.classList.toggle("bad", badv);
+    if (badv) ok = false; else if (n > 0) out[inp.dataset.cat] = n;
+  }
+  return ok ? out : null;
+}
+function updateBudFoot() {
+  const b = readBudRows(), total = b ? Object.values(b).reduce((a, x) => a + x, 0) : NaN, inc = income(cur);
+  $("bfTotal").textContent = b ? money(total) : "–";
+  $("bfIncLbl").textContent = `Income in ${MONTHS[cur - 1]}`; $("bfInc").textContent = money(inc);
+  if (b) projText($("bfProj"), inc, total, target(cur)); else $("bfProj").textContent = "";
+  $("budMsg").textContent = b ? "" : "Fix the amounts in red. Use numbers only, like 150 or 22.50.";
+}
+$("budEdit").addEventListener("click", () => openBudget(0));
+$("budSet").addEventListener("click", () => openBudget(0));
+$("budCopyQuick").addEventListener("click", () => openBudget(prevBudgetMonth(cur)));
+$("budCopy").addEventListener("click", () => {
+  const from = Number($("budCopy").dataset.from); if (!from) return;
+  budDraft = { ...budgetOf(from) }; buildBudRows();
+  toast(`Copied ${MONTHS[from - 1]}'s budget. Change anything, then tap Save.`);
+});
+$("budClose").addEventListener("click", () => closeSheet("budBg"));
+$("budCancel").addEventListener("click", () => closeSheet("budBg"));
+$("budSave").addEventListener("click", () => {
+  const b = readBudRows();
+  if (!b) { updateBudFoot(); return; }
+  monthDoc(cur).budget = b;
+  persist(); closeSheet("budBg"); renderAll();
+  toast(Object.keys(b).length ? `${MONTHS[cur - 1]} budget saved: ${money(budgetTotal(cur))}` : `${MONTHS[cur - 1]} budget cleared`);
+});
 
 /* ---------- render: year ---------- */
 let yearChart = lsGet(KEY_CHART) === "line" ? "line" : "bars";
@@ -917,21 +1105,41 @@ $("prevM").addEventListener("click", () => { if (cur > 1) { cur--; renderAll(); 
 $("nextM").addEventListener("click", () => { if (cur < 12) { cur++; renderAll(); } });
 
 // Add-expense sheet
+// Bottom sheets: "sheetBg" (add expense) and "budBg" (budget editor)
 let lastFocus = null;
-function openSheet() {
+function openSheet(id) {
   lastFocus = document.activeElement;
-  $("fDate").value = defaultDate(); $("addMsg").textContent = "";
-  $("sheetBg").hidden = false; document.body.classList.add("locked");
-  $("fAmt").focus();
+  $(id).hidden = false; document.body.classList.add("locked");
 }
-function closeSheet() {
-  $("sheetBg").hidden = true; document.body.classList.remove("locked");
+function closeSheet(id) {
+  $(id).hidden = true;
+  if ($("sheetBg").hidden && $("budBg").hidden) document.body.classList.remove("locked");
   if (lastFocus && lastFocus.focus) lastFocus.focus();
 }
-$("fab").addEventListener("click", openSheet);
-$("sheetClose").addEventListener("click", closeSheet);
-$("sheetBg").addEventListener("click", e => { if (e.target === $("sheetBg")) closeSheet(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheetBg").hidden) closeSheet(); });
+function openAdd() {
+  $("fDate").value = defaultDate(); $("addMsg").textContent = "";
+  openSheet("sheetBg"); updateCatHint();
+  $("fAmt").focus();
+}
+// Shows how much of the chosen category's budget is left for the expense's month.
+function updateCatHint() {
+  const h = $("catHint"), date = $("fDate").value, cat = $("fCat").value;
+  if (!/^2027-\d\d-\d\d$/.test(date)) { h.hidden = true; return; }
+  const m = Number(date.slice(5, 7)), mn = MONTHS[m - 1];
+  if (!hasBudget(m)) { h.hidden = true; return; }
+  const bud = Number(budgetOf(m)[cat]) || 0, s = spentBy(m)[cat] || 0;
+  h.hidden = false; h.className = "cathint num";
+  if (!bud) { h.textContent = `${cat} isn't in your ${mn} budget.`; return; }
+  const l = bud - s;
+  if (l < -0.005) { h.classList.add("over"); h.textContent = `Already ${money(-l)} over your ${mn} budget for this.`; }
+  else { h.classList.add("ok"); h.textContent = `${money(l)} left of ${money(bud)} in your ${mn} budget.`; }
+}
+$("fCat").addEventListener("change", updateCatHint);
+$("fDate").addEventListener("change", updateCatHint);
+$("fab").addEventListener("click", openAdd);
+$("sheetClose").addEventListener("click", () => closeSheet("sheetBg"));
+for (const id of ["sheetBg", "budBg"]) $(id).addEventListener("click", e => { if (e.target === $(id)) closeSheet(id); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; for (const id of ["budBg", "sheetBg"]) if (!$(id).hidden) { closeSheet(id); break; } });
 $("addForm").addEventListener("submit", ev => {
   ev.preventDefault();
   const msg = $("addMsg"), amt = parseMoney($("fAmt").value), date = $("fDate").value, cat = $("fCat").value;
@@ -942,8 +1150,10 @@ $("addForm").addEventListener("submit", ev => {
   persist();
   lsSet(KEY_CAT, cat);
   $("fAmt").value = ""; $("fNote").value = ""; msg.textContent = "";
-  closeSheet();
-  toast(`Added ${money(amt)} for ${cat}` + (m !== cur || view !== "month" ? ` in ${MONTHS[m - 1]}` : ""));
+  closeSheet("sheetBg");
+  const bud = Number(budgetOf(m)[cat]) || 0, overBy = (spentBy(m)[cat] || 0) - bud;
+  toast(`Added ${money(amt)} for ${cat}` + (m !== cur || view !== "month" ? ` in ${MONTHS[m - 1]}` : "")
+    + (bud && overBy > 0.005 ? `. That's ${money(overBy)} over budget.` : ""));
   renderAll();
 });
 $("otherIn").addEventListener("change", () => {
@@ -982,13 +1192,22 @@ async function shareOrDownload(filename, text, type) {
 }
 function buildCSV() {
   const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-  const lines = [["Month", "Type", "Target", "Income", "Spent", "Saved", "Total Saved to Date"].join(",")];
+  const lines = [["Month", "Type", "Target", "Income", "Spent", "Saved", "Total Saved to Date", "Budgeted"].join(",")];
   let tot = S.settings.start;
-  for (let m = 1; m <= 12; m++) { tot += saved(m); lines.push([MONTHS[m - 1] + " 2027", isSummer(m) ? "Summer" : "Regular", target(m).toFixed(2), income(m).toFixed(2), spent(m).toFixed(2), saved(m).toFixed(2), tot.toFixed(2)].map(q).join(",")); }
+  for (let m = 1; m <= 12; m++) { tot += saved(m); lines.push([MONTHS[m - 1] + " 2027", isSummer(m) ? "Summer" : "Regular", target(m).toFixed(2), income(m).toFixed(2), spent(m).toFixed(2), saved(m).toFixed(2), tot.toFixed(2), budgetTotal(m).toFixed(2)].map(q).join(",")); }
   lines.push("", ["Date", "Category", "Amount", "Note"].join(","));
   for (let m = 1; m <= 12; m++) {
     const d = S.months[mk(m)]; if (!d) continue;
     for (const e of [...(d.expenses || [])].sort((a, b) => a.date.localeCompare(b.date))) lines.push([e.date, e.cat, Number(e.amt).toFixed(2), e.note || ""].map(q).join(","));
+  }
+  // Budget vs actual, like the Expense Summary on each month sheet in Excel.
+  lines.push("", ["Month", "Category", "Budgeted", "Actual", "Over / (Under)"].join(","));
+  for (let m = 1; m <= 12; m++) {
+    const b = budgetOf(m), by = spentBy(m);
+    for (const c of [...CATS, ...Object.keys({ ...b, ...by }).filter(x => !CATS.includes(x))]) {
+      const bud = Number(b[c]) || 0, s = by[c] || 0;
+      if (bud || s) lines.push([MONTHS[m - 1] + " 2027", c, bud.toFixed(2), s.toFixed(2), (s - bud).toFixed(2)].map(q).join(","));
+    }
   }
   // The BOM helps Excel read the file as UTF-8.
   return "﻿" + lines.join("\r\n") + "\r\n";

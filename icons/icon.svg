@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E7F8A"/>
+      <stop offset="1" stop-color="#0A5F68"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- rising bars -->
+  <rect x="120" y="300" width="68" height="104" rx="14" fill="#CFE7E9"/>
+  <rect x="222" y="246" width="68" height="158" rx="14" fill="#E6F3F4"/>
+  <rect x="324" y="186" width="68" height="218" rx="14" fill="#FFFFFF"/>
+  <!-- gold coin -->
+  <circle cx="186" cy="176" r="70" fill="#E6AE45"/>
+  <circle cx="186" cy="176" r="54" fill="none" stroke="#B27500" stroke-width="8"/>
+  <path d="M186 140v72M204 154c-4-8-11-11-19-11c-11 0-19 6-19 15c0 20 39 11 39 31c0 9-9 15-20 15c-9 0-16-4-20-12" fill="none" stroke="#7A5000" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

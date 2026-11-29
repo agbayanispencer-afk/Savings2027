@@ -2,11 +2,11 @@
    It saves a copy of the app on the phone so it opens without internet.
    To send an update to the phone: change any app file, then raise the number
    at the end of CACHE below by one and upload both files. */
-const CACHE = "savings-v2";
+const CACHE = "savings-v3";
 
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];
-const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@400;500;600;700&display=swap";
+const FONTS_CSS = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap";
 const FONT_HOSTS = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 async function cacheFonts(cache) {

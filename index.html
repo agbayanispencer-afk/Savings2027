@@ -294,8 +294,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
 .status.warn{color:var(--bad)}
 
 /* Detail pages: slide in from the right, with a back button */
-.page{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:slide .24s ease-out}
-@keyframes slide{from{transform:translateX(28px);opacity:.3}to{transform:none;opacity:1}}
+.page{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;box-shadow:-14px 0 36px rgba(10,20,15,.16);will-change:transform;touch-action:pan-y}
+.shade{position:fixed;inset:0;z-index:39;background:rgba(10,20,15,.22);pointer-events:none;opacity:0}
+/* month change and tab change */
+@keyframes inFromR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes inFromL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in-r{animation:inFromR .3s cubic-bezier(.2,.8,.2,1)} .in-l{animation:inFromL .3s cubic-bezier(.2,.8,.2,1)} .fade-in{animation:fadeUp .24s ease-out}
 .page-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;background:var(--surface);border-bottom:1px solid var(--line);
   padding:calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px))}
 .page-top h1{font-size:1.08rem;text-align:center}
@@ -306,7 +311,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
 
 /* Bottom sheet */
 .sheet-bg{position:fixed;inset:0;background:rgba(8,16,12,.42);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:var(--surface);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+.sheet-bg{transition:background-color .25s ease}
+.sheet-bg.closing{background:rgba(8,16,12,0)}
+.sheet{will-change:transform;background:var(--surface);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom, 0px));
   max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:14px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 .grab{width:40px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 2px}
@@ -613,6 +620,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
   </div></div>
 </section>
 
+<div class="shade" id="shade" hidden></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- BUDGET EDITOR SHEET -->
@@ -1496,24 +1504,197 @@ function renderAll(force) {
 }
 function show(v) {
   if (v === "year") ySel = cur;
-  for (const p of document.querySelectorAll(".page")) p.hidden = true;
+  closeAllPagesNow();
+  const changed = view !== v;
   view = v;
   for (const n of VIEWS) { $("view-" + n).hidden = n !== v; $("tab-" + n).setAttribute("aria-selected", String(n === v)); }
   updateLock(); renderAll(true); window.scrollTo(0, 0);
+  if (changed && !calm()) { const e = $("view-" + v); e.classList.remove("fade-in"); void e.offsetWidth; e.classList.add("fade-in"); }
 }
 
-/* ---------- pages and sheets ---------- */
+/* ---------- pages and sheets: iPhone-style motion and gestures ---------- */
+const EASE = "cubic-bezier(.32,.72,0,1)";             // the curve iOS uses for screen pushes
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastFocus = null;
+const pageStack = [];                                  // open detail screens (each has a history entry), top one last
+let skipPop = 0;                                       // popstate events we caused ourselves
 function updateLock() { document.body.classList.toggle("locked", [...document.querySelectorAll(".page, .sheet-bg")].some(e => !e.hidden)); }
-function openPage(id) {
-  lastFocus = document.activeElement;
-  const p = $(id); p.hidden = false; p.querySelector(".page-body").scrollTop = 0; updateLock();
-  p.querySelector("[data-back]").focus({ preventScroll: true });
+const behind = () => [$("app"), document.querySelector(".band")];
+
+// p = how far the screen is pushed off to the right: 0 = fully open, 1 = gone.
+function setPageProgress(page, p) {
+  const w = innerWidth;
+  page.style.transform = `translate3d(${p * w}px,0,0)`;
+  $("shade").style.opacity = String(1 - p);
+  for (const e of behind()) e.style.transform = p >= 1 ? "" : `translate3d(${-0.28 * w * (1 - p)}px,0,0)`;
 }
-function closePage(id) { $(id).hidden = true; updateLock(); if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true }); }
-document.querySelectorAll(".page [data-back]").forEach(b => b.addEventListener("click", () => closePage(b.closest(".page").id)));
-function openSheet(id) { $(id).hidden = false; updateLock(); }
-function closeSheet(id) { $(id).hidden = true; updateLock(); }
+function animatePage(page, to, ms, done) {
+  const els = [page, $("shade"), ...behind()];
+  if (calm()) { setPageProgress(page, to); done && done(); return; }
+  for (const e of els) e.style.transition = `transform ${ms}ms ${EASE}, opacity ${ms}ms ${EASE}`;
+  requestAnimationFrame(() => {
+    setPageProgress(page, to);
+    clearTimeout(page._t);
+    page._t = setTimeout(() => { for (const e of els) e.style.transition = ""; done && done(); }, ms + 30);
+  });
+}
+function openPage(id) {
+  const page = $(id);
+  if (!page.hidden && !page._closing) return;
+  clearTimeout(page._t); page._closing = false;
+  lastFocus = document.activeElement;
+  page.hidden = false; $("shade").hidden = false;
+  page.querySelector(".page-body").scrollTop = 0;
+  setPageProgress(page, 1); page.getBoundingClientRect();   // start just off screen
+  animatePage(page, 0, 420);
+  pageStack.push(id); updateLock();
+  try { history.pushState({ page: id }, ""); } catch {}
+  page.querySelector("[data-back]").focus({ preventScroll: true });
+}
+// Slide the top screen away. Used by the back arrow, Escape, the iPhone back gesture and swipe-back.
+// The screen leaves pageStack right away (its history entry is already gone); it hides when the slide ends.
+function finishClose(page, ms) {
+  const i = pageStack.indexOf(page.id); if (i >= 0) pageStack.splice(i, 1);
+  page._closing = true;
+  animatePage(page, 1, ms, () => {
+    page._closing = false; page.hidden = true; page.style.transform = "";
+    if (!pageStack.length) { $("shade").hidden = true; for (const e of behind()) e.style.transform = ""; }
+    updateLock();
+    if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
+  });
+}
+function closeTopPage() {
+  const id = pageStack[pageStack.length - 1]; if (!id) return;
+  // keep the browser history in step, so a later back gesture doesn't close a second time
+  try { if (history.state && history.state.page === id) { skipPop++; history.back(); } } catch {}
+  finishClose($(id), 340);
+}
+window.addEventListener("popstate", () => {
+  if (skipPop) { skipPop--; return; }
+  const id = pageStack[pageStack.length - 1];
+  if (id) finishClose($(id), 340);
+});
+document.querySelectorAll(".page [data-back]").forEach(b => b.addEventListener("click", closeTopPage));
+function closeAllPagesNow() {
+  // only screens still in pageStack have a history entry to undo
+  if (pageStack.length) { try { skipPop++; history.go(-pageStack.length); } catch { skipPop = 0; } }
+  pageStack.length = 0;
+  for (const pg of document.querySelectorAll(".page")) { clearTimeout(pg._t); pg._closing = false; pg.hidden = true; pg.style.transform = ""; pg.style.transition = ""; }
+  const sh = $("shade"); sh.hidden = true; sh.style.transition = ""; sh.style.opacity = "0";
+  for (const e of behind()) { e.style.transform = ""; e.style.transition = ""; }
+}
+
+// Swipe right anywhere on a detail screen to go back. The screen follows your finger.
+const noSwipe = t => !!t.closest("input, select, textarea, button.del");
+function attachSwipeBack(page) {
+  let sx = null, sy = 0, st = 0, dx = 0, mode = null, lastX = 0, lastT = 0, vx = 0;
+  page.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || noSwipe(e.target)) { sx = null; return; }
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = lastT = performance.now(); lastX = sx; dx = 0; vx = 0; mode = null;
+  }, { passive: true });
+  page.addEventListener("touchmove", e => {
+    if (sx == null) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (!mode) {
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      mode = mx > 0 && Math.abs(mx) > Math.abs(my) * 1.15 ? "h" : "v";
+      if (mode === "h") { clearTimeout(page._t); for (const x of [page, $("shade"), ...behind()]) x.style.transition = ""; }
+    }
+    if (mode !== "h") return;
+    e.preventDefault();
+    const now = performance.now(); vx = (t.clientX - lastX) / Math.max(1, now - lastT); lastX = t.clientX; lastT = now;
+    dx = Math.max(0, mx); setPageProgress(page, dx / innerWidth);
+  }, { passive: false });
+  const end = () => {
+    if (sx == null) return; sx = null;
+    if (mode !== "h") return;
+    const p = dx / innerWidth;
+    if (p > 0.33 || vx > 0.45) {
+      // gone: duration shrinks with a fast flick, like iOS
+      const ms = Math.max(160, Math.min(340, (1 - p) * innerWidth / Math.max(0.9, vx)));
+      try { if (history.state && history.state.page === page.id) { skipPop++; history.back(); } } catch {}
+      finishClose(page, ms);
+    } else animatePage(page, 0, 300);   // not far enough: spring back
+  };
+  page.addEventListener("touchend", end); page.addEventListener("touchcancel", end);
+}
+document.querySelectorAll(".page").forEach(attachSwipeBack);
+
+// Bottom panels slide up when opened, and slide down when closed or dragged down.
+function openSheet(id) {
+  const bg = $(id), sh = bg.querySelector(".sheet");
+  clearTimeout(bg._t); bg.classList.remove("closing"); sh.style.transition = ""; sh.style.transform = "";
+  bg.hidden = false; updateLock();
+}
+function closeSheet(id) {
+  const bg = $(id), sh = bg.querySelector(".sheet");
+  if (bg.hidden) return;
+  if (calm()) { bg.hidden = true; updateLock(); return; }
+  sh.style.transition = `transform 280ms ${EASE}`; bg.classList.add("closing");
+  requestAnimationFrame(() => { sh.style.transform = "translate3d(0,100%,0)"; });
+  clearTimeout(bg._t);
+  bg._t = setTimeout(() => { bg.hidden = true; bg.classList.remove("closing"); sh.style.transition = ""; sh.style.transform = ""; updateLock(); }, 300);
+}
+function attachSwipeDown(bg) {
+  const sh = bg.querySelector(".sheet");
+  let sy = null, sx = 0, dy = 0, mode = null, lastY = 0, lastT = 0, vy = 0;
+  sh.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || e.target.closest("input, select, textarea")) { sy = null; return; }
+    // inside the budget list, only start when it's scrolled to the very top
+    const list = e.target.closest(".budrows"); if (list && list.scrollTop > 0) { sy = null; return; }
+    const t = e.touches[0]; sy = lastY = t.clientY; sx = t.clientX; lastT = performance.now(); dy = 0; vy = 0; mode = null;
+  }, { passive: true });
+  sh.addEventListener("touchmove", e => {
+    if (sy == null) return;
+    const t = e.touches[0], my = t.clientY - sy, mx = t.clientX - sx;
+    if (!mode) { if (Math.abs(my) < 8 && Math.abs(mx) < 8) return; mode = my > 0 && Math.abs(my) > Math.abs(mx) ? "d" : "x"; if (mode === "d") sh.style.transition = ""; }
+    if (mode !== "d") return;
+    e.preventDefault();
+    const now = performance.now(); vy = (t.clientY - lastY) / Math.max(1, now - lastT); lastY = t.clientY; lastT = now;
+    dy = Math.max(0, my); sh.style.transform = `translate3d(0,${dy}px,0)`;
+  }, { passive: false });
+  const end = () => {
+    if (sy == null) return; sy = null;
+    if (mode !== "d") return;
+    if (dy > Math.min(140, sh.offsetHeight * 0.3) || vy > 0.5) closeSheet(bg.id);
+    else { sh.style.transition = `transform 260ms ${EASE}`; sh.style.transform = ""; }
+  };
+  sh.addEventListener("touchend", end); sh.addEventListener("touchcancel", end);
+}
+document.querySelectorAll(".sheet-bg").forEach(attachSwipeDown);
+
+// Change month with a short slide; swipe left or right on the home screen does the same.
+function changeMonth(dir) {
+  const n = cur + dir; if (view !== "month" || n < 1 || n > 12) return;
+  cur = n; renderAll();
+  if (calm()) return;
+  const v = $("view-month"), t = document.querySelector(".topbar .mid");
+  for (const e of [v, t]) { e.classList.remove("in-r", "in-l"); void e.offsetWidth; e.classList.add(dir > 0 ? "in-r" : "in-l"); }
+}
+(() => {
+  const v = $("view-month"); let sx = null, sy = 0, mode = null, dx = 0;
+  v.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || e.target.closest("input, select, textarea")) { sx = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; mode = null; dx = 0;
+  }, { passive: true });
+  v.addEventListener("touchmove", e => {
+    if (sx == null) return;
+    const t = e.touches[0], mx = t.clientX - sx, my = t.clientY - sy;
+    if (!mode) { if (Math.abs(mx) < 10 && Math.abs(my) < 10) return; mode = Math.abs(mx) > Math.abs(my) * 1.4 ? "h" : "v"; }
+    if (mode !== "h") return;
+    e.preventDefault(); dx = mx;
+    const edge = (dx > 0 && cur === 1) || (dx < 0 && cur === 12);
+    v.style.transform = `translate3d(${dx * (edge ? 0.12 : 0.35)}px,0,0)`;
+  }, { passive: false });
+  const end = () => {
+    if (sx == null) return; sx = null;
+    if (mode !== "h") return;
+    v.style.transition = `transform 220ms ${EASE}`; v.style.transform = "";
+    setTimeout(() => { v.style.transition = ""; }, 240);
+    if (Math.abs(dx) > 70) changeMonth(dx < 0 ? 1 : -1);
+  };
+  v.addEventListener("touchend", end); v.addEventListener("touchcancel", end);
+})();
 $("paydayRow").addEventListener("click", () => openPage("pg-pay"));
 $("rowIncome").addEventListener("click", () => openPage("pg-pay"));
 $("rowSaved").addEventListener("click", () => openPage("pg-save"));
@@ -1533,8 +1714,8 @@ function defaultDate() {
   if (t.getFullYear() === 2027) return ymd(t);
   return `2027-${mk(cur)}-01`;
 }
-$("prevM").addEventListener("click", () => { if (view === "month" && cur > 1) { cur--; renderAll(); } });
-$("nextM").addEventListener("click", () => { if (view === "month" && cur < 12) { cur++; renderAll(); } });
+$("prevM").addEventListener("click", () => changeMonth(-1));
+$("nextM").addEventListener("click", () => changeMonth(1));
 
 // Add-expense sheet
 function openAdd() {
@@ -1563,7 +1744,7 @@ for (const id of ["sheetBg", "budBg"]) $(id).addEventListener("click", e => { if
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   for (const id of ["budBg", "sheetBg"]) if (!$(id).hidden) { closeSheet(id); return; }
-  for (const p of document.querySelectorAll(".page")) if (!p.hidden) { closePage(p.id); return; }
+  if (pageStack.length) closeTopPage();
 });
 $("addForm").addEventListener("submit", ev => {
   ev.preventDefault();

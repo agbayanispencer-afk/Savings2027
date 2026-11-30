@@ -40,9 +40,9 @@ The Backup tab shows the date of your last backup and reminds you when it has be
 ## Making a change later
 
 1. Edit the file you want to change (for example `index.html`).
-2. Open `sw.js` and raise the number on this line by one, for example `savings-v9` becomes `savings-v10`:
+2. Open `sw.js` and raise the number on this line by one, for example `savings-v10` becomes `savings-v11`:
    ```js
-   const CACHE = "savings-v9";
+   const CACHE = "savings-v10";
    ```
    This tells phones a new version exists. If you skip it, the phone keeps showing the old version.
 3. Commit the changes. GitHub Pages updates the site in a minute or two.

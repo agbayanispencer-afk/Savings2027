@@ -2,7 +2,7 @@
    It saves a copy of the app on the phone so it opens without internet.
    To send an update to the phone: change any app file, then raise the number
    at the end of CACHE below by one and upload both files. */
-const CACHE = "savings-v8";
+const CACHE = "savings-v9";
 
 const SHELL = ["./", "./index.html", "./manifest.webmanifest",
   "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png"];

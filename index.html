@@ -1516,8 +1516,9 @@ function show(v) {
 const EASE = "cubic-bezier(.32,.72,0,1)";             // the curve iOS uses for screen pushes
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let lastFocus = null;
-const pageStack = [];                                  // open detail screens (each has a history entry), top one last
-let skipPop = 0;                                       // popstate events we caused ourselves
+// Open detail screens, top one last. These deliberately add no browser history: on iPhone, history
+// turns on the system's own back swipe, which would run on top of ours and show two screens at once.
+const pageStack = [];
 function updateLock() { document.body.classList.toggle("locked", [...document.querySelectorAll(".page, .sheet-bg")].some(e => !e.hidden)); }
 const behind = () => [$("app"), document.querySelector(".band")];
 
@@ -1548,11 +1549,10 @@ function openPage(id) {
   setPageProgress(page, 1); page.getBoundingClientRect();   // start just off screen
   animatePage(page, 0, 420);
   pageStack.push(id); updateLock();
-  try { history.pushState({ page: id }, ""); } catch {}
   page.querySelector("[data-back]").focus({ preventScroll: true });
 }
 // Slide the top screen away. Used by the back arrow, Escape, the iPhone back gesture and swipe-back.
-// The screen leaves pageStack right away (its history entry is already gone); it hides when the slide ends.
+// The screen leaves pageStack right away; it hides when the slide ends.
 function finishClose(page, ms) {
   const i = pageStack.indexOf(page.id); if (i >= 0) pageStack.splice(i, 1);
   page._closing = true;
@@ -1565,19 +1565,10 @@ function finishClose(page, ms) {
 }
 function closeTopPage() {
   const id = pageStack[pageStack.length - 1]; if (!id) return;
-  // keep the browser history in step, so a later back gesture doesn't close a second time
-  try { if (history.state && history.state.page === id) { skipPop++; history.back(); } } catch {}
   finishClose($(id), 340);
 }
-window.addEventListener("popstate", () => {
-  if (skipPop) { skipPop--; return; }
-  const id = pageStack[pageStack.length - 1];
-  if (id) finishClose($(id), 340);
-});
 document.querySelectorAll(".page [data-back]").forEach(b => b.addEventListener("click", closeTopPage));
 function closeAllPagesNow() {
-  // only screens still in pageStack have a history entry to undo
-  if (pageStack.length) { try { skipPop++; history.go(-pageStack.length); } catch { skipPop = 0; } }
   pageStack.length = 0;
   for (const pg of document.querySelectorAll(".page")) { clearTimeout(pg._t); pg._closing = false; pg.hidden = true; pg.style.transform = ""; pg.style.transition = ""; }
   const sh = $("shade"); sh.hidden = true; sh.style.transition = ""; sh.style.opacity = "0";
@@ -1612,7 +1603,6 @@ function attachSwipeBack(page) {
     if (p > 0.33 || vx > 0.45) {
       // gone: duration shrinks with a fast flick, like iOS
       const ms = Math.max(160, Math.min(340, (1 - p) * innerWidth / Math.max(0.9, vx)));
-      try { if (history.state && history.state.page === page.id) { skipPop++; history.back(); } } catch {}
       finishClose(page, ms);
     } else animatePage(page, 0, 300);   // not far enough: spring back
   };

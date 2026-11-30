@@ -107,7 +107,13 @@ label{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:600
 input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px 13px;width:100%;min-width:0}
 select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 17px) 52%,calc(100% - 12px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:30px}
 input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* iPhone Safari gives date boxes their own minimum width, centered text and a different height.
+   Reset that so the date box matches the category box next to it. */
+input[type="date"]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;text-align:left}
+input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
+.row2 select,.row2 input[type="date"]{height:50px;line-height:1.2}
 .amount-in{font-size:1.9rem;font-weight:800;padding:12px 14px}
 .btn{font:inherit;font-weight:700;border:0;border-radius:99px;padding:14px 18px;cursor:pointer;background:var(--accent);color:var(--accent-ink);font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn.soft{background:var(--accent-soft);color:var(--accent)}

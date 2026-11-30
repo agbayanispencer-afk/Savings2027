@@ -42,7 +42,7 @@ body{margin:0;color:var(--ink);font-family:var(--font);font-size:15px;line-heigh
   padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px));
   -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body.locked{overflow:hidden}
-.band{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top, 0px) + 218px);background:linear-gradient(160deg,var(--brand-1) 0%,var(--brand-2) 100%);z-index:0}
+.band{position:absolute;left:0;right:0;top:0;height:calc(env(safe-area-inset-top, 0px) + 300px);background:linear-gradient(160deg,var(--brand-1) 0%,var(--brand-2) 100%);z-index:0}
 .sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top, 0px);background:var(--brand-1);z-index:45}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px;position:relative;z-index:1;min-width:0;width:100%}
 .num{font-variant-numeric:tabular-nums}
@@ -68,6 +68,38 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .navbtn:disabled{opacity:.3;cursor:default}
 .navbtn svg{width:20px;height:20px}
 .navbtn.ghost{visibility:hidden}
+
+/* Month strip on the green band */
+.mstrip{display:grid;grid-auto-flow:column;grid-auto-columns:54px;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding:0 16px}
+.mstrip::-webkit-scrollbar{display:none}
+.mtile{scroll-snap-align:center;height:78px;border-radius:14px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:rgba(255,255,255,.85);font:inherit;font-size:.74rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:0 0 7px;cursor:pointer;transition:background-color .2s, border-color .2s}
+.mtile .mb{display:flex;align-items:flex-end;gap:3px;height:40px}
+.mtile .mb i{display:block;width:7px;border-radius:3px;min-height:3px}
+.mtile .mb i.in{background:rgba(255,255,255,.92)}
+.mtile .mb i.out{background:repeating-linear-gradient(180deg,rgba(255,255,255,.6) 0 2px,transparent 2px 4px)}
+.mtile.on{background:#fff;border-color:#fff;color:var(--ink)}
+.mtile.on .mb i.in{background:var(--ring)}
+.mtile.on .mb i.out{background:repeating-linear-gradient(180deg,var(--bar-out) 0 2px,transparent 2px 4px)}
+.mtile.summer:not(.on){border-color:rgba(255,214,120,.55)}
+.mlegend{display:flex;justify-content:center;gap:16px;font-size:.72rem;font-weight:600;color:rgba(255,255,255,.82);margin-top:-4px}
+.mlegend span{display:inline-flex;align-items:center;gap:6px}
+.mlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff}
+.mlegend i.out{border-radius:2px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.75) 0 2px,transparent 2px 3px)}
+
+/* Swipeable top cards */
+.carousel{display:grid;grid-auto-flow:column;grid-auto-columns:100%;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px -16px;padding:0 16px 16px;scroll-padding:0 16px;overscroll-behavior-x:contain}
+.carousel::-webkit-scrollbar{display:none}
+.slide{scroll-snap-align:start;scroll-snap-stop:always}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:-2px}
+.dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#C9D2CD;cursor:pointer;transition:width .25s, background-color .25s}
+.dots button[aria-current="true"]{width:22px;background:var(--ink)}
+.dots button.alert:not([aria-current="true"]){background:var(--amber)}
+.slide-head{display:flex;align-items:center;gap:12px;border:0;background:transparent;font:inherit;color:inherit;padding:0;width:100%;text-align:left;cursor:pointer}
+.slide-head h2{flex:1}
+.hsv{display:flex;align-items:center;gap:18px;flex:1}
+#hSvStatus{margin-top:auto}
+.hsv .ring-c b{font-size:1.2rem}
+.hsv .ring-c b.neg{color:var(--bad)}
 
 /* Hero: spent this month */
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 12px;flex-wrap:wrap}
@@ -97,6 +129,30 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .ico svg{width:22px;height:22px}
 .ico.sm{width:38px;height:38px} .ico.sm svg{width:19px;height:19px}
 .ico.green{background:var(--accent-soft);color:var(--accent)}
+
+/* Budget screen headline */
+.bhead{gap:10px}
+.bhead .lbl{font-size:.95rem;font-weight:600;color:var(--ink-2)}
+.bhead .lbl b{font-weight:800}
+.bhead .lbl b.under{color:var(--good)} .bhead .lbl b.over{color:#C26A00}
+.bhead .amt{font-size:2.2rem;font-weight:800;letter-spacing:-0.035em;line-height:1.05}
+.bhead .bar{width:100%;height:10px;margin-top:4px}
+.bhead .bar.over > i{background:#E08A1E}
+.bhead .ends{display:flex;justify-content:space-between;font-size:.84rem;color:var(--muted);font-weight:600}
+.bhead .ends b{color:var(--ink);font-weight:800}
+.tag-over{background:#E08A1E;color:#fff;font-weight:800;font-size:.84rem;padding:6px 10px;border-radius:9px;white-space:nowrap}
+.rring{position:relative;width:44px;height:44px;flex:none;grid-row:1 / span 2}
+.rring svg.r{position:absolute;inset:0;width:44px;height:44px}
+.rring .in{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink-2)}
+.rring .in svg{width:19px;height:19px}
+.rring .bang{position:absolute;top:-3px;right:-3px;width:17px;height:17px;border-radius:50%;background:#E08A1E;color:#fff;font-size:.7rem;font-weight:800;display:grid;place-items:center;border:2px solid #fff}
+.brow2.sm{padding:9px 0} .brow2.sm .rring{transform:scale(.86);margin:-3px}
+.brow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 14px;align-items:center;padding:12px 0}
+.brow2 + .brow2{border-top:1px solid var(--line)}
+.brow2 .bname{font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.brow2 .bsub{font-size:.8rem;color:var(--muted)}
+.brow2 .bleft{grid-row:1 / span 2;grid-column:3;font-weight:800;font-size:.95rem;white-space:nowrap}
+.brow2 .bleft.nob{color:var(--muted);font-weight:600;font-size:.86rem}
 
 /* Budget card */
 .bud-head{display:flex;align-items:center;gap:12px;border:0;background:transparent;font:inherit;color:inherit;padding:0;width:100%;text-align:left;cursor:pointer}
@@ -351,13 +407,17 @@ button.warnbox{cursor:pointer}
 
 <div class="wrap" id="app">
   <div class="topbar">
-    <button class="navbtn" id="prevM" aria-label="Previous month"><i data-icon="chevLeft"></i></button>
+    <span></span>
     <div class="mid">
       <span class="hi" id="topHi">Aloha, Rocky</span>
       <h1 id="monthTitle">January 2027</h1>
       <span class="sub" id="monthType">Regular month · save $170.00</span>
     </div>
-    <button class="navbtn" id="nextM" aria-label="Next month"><i data-icon="chevRight"></i></button>
+    <span></span>
+  </div>
+  <div id="stripWrap">
+    <div class="mstrip" id="mstrip" role="tablist" aria-label="Months of 2027"></div>
+    <div class="mlegend" aria-hidden="true"><span><i></i>Income</span><span><i class="out"></i>Spending</span></div>
   </div>
 
   <div class="update" id="updateBar" role="status" hidden>
@@ -367,48 +427,75 @@ button.warnbox{cursor:pointer}
 
   <!-- HOME (MONTH) VIEW -->
   <main id="view-month" class="wrap">
-    <section class="card" aria-label="Spending this month">
-      <div class="hero-top">
-        <div>
-          <div class="eyebrow" id="spentLbl">Spent this month</div>
-          <div class="big num" id="tSpent">$0.00</div>
+    <div class="carousel" id="carousel" aria-roledescription="carousel" aria-label="Month summary">
+      <section class="card slide" aria-label="Spending this month">
+        <div class="hero-top">
+          <div>
+            <div class="eyebrow" id="spentLbl">Spent this month</div>
+            <div class="big num" id="tSpent">$0.00</div>
+          </div>
+          <div class="status-chip none" id="heroStatus"></div>
         </div>
-        <div class="status-chip none" id="heroStatus"></div>
-      </div>
-      <svg class="pace" id="pace" role="img" aria-label="Spending so far this month compared with your budget"></svg>
-      <div class="pace-legend" id="paceLegend"><span><i style="background:var(--ring)"></i>Your spending</span><span><i class="area"></i>Steady pace to budget</span></div>
-      <div class="divider"></div>
-      <button class="row inset" type="button" id="paydayRow" style="padding-top:2px;padding-bottom:2px">
-        <span class="ico green"><i data-icon="banknote"></i></span>
-        <span><div class="t" id="paydayT">Payday</div><div class="s" id="paydayS"></div></span>
-        <span></span><i data-icon="chevRight" class="chev"></i>
-      </button>
-    </section>
+        <svg class="pace" id="pace" role="img" aria-label="Spending so far this month compared with your budget"></svg>
+        <div class="pace-legend" id="paceLegend"><span><i style="background:var(--ring)"></i>Your spending</span><span><i class="area"></i>Steady pace to budget</span></div>
+        <div class="divider"></div>
+        <button class="row inset" type="button" id="paydayRow" style="padding-top:2px;padding-bottom:2px">
+          <span class="ico green"><i data-icon="banknote"></i></span>
+          <span><div class="t" id="paydayT">Payday</div><div class="s" id="paydayS"></div></span>
+          <span></span><i data-icon="chevRight" class="chev"></i>
+        </button>
+      </section>
 
-    <section class="card" aria-label="Budget">
-      <button class="bud-head" type="button" id="openBudget">
-        <span class="ico sm"><i data-icon="pie"></i></span>
-        <h2 id="dbBudTitle">Budget</h2>
-        <i data-icon="chevRight" class="chev"></i>
-      </button>
-      <div id="dbBudBody" class="bud-main">
-        <div class="bud-left">
-          <div class="eyebrow" id="dbLeftLbl">Left for spending</div>
-          <div class="amt num" id="dbLeft">$0.00</div>
-          <div class="small muted num" id="dbOf"></div>
-          <div class="bar" id="dbBar"><i style="width:0%"></i></div>
+      <section class="card slide" aria-label="Savings this month">
+        <button class="slide-head" type="button" id="openSavings">
+          <span class="ico sm"><i data-icon="piggy"></i></span>
+          <h2 id="hSvTitle">Savings</h2>
+          <i data-icon="chevRight" class="chev"></i>
+        </button>
+        <div class="hsv">
+          <div class="ring" style="width:128px;height:128px">
+            <svg id="hDonut" aria-hidden="true"></svg>
+            <div class="ring-c"><small>saved</small><b class="num" id="hSvC">–</b><small id="hSvSub">&nbsp;</small></div>
+          </div>
+          <div class="svlegend num">
+            <div><i style="background:var(--ring)"></i><span>Saved</span><b id="hSvSaved">$0.00</b></div>
+            <div><i style="background:var(--bar-out)"></i><span>Spent</span><b id="hSvSpent">$0.00</b></div>
+            <div><i class="tick"></i><span>Target</span><b id="hSvTarget">$0.00</b></div>
+          </div>
         </div>
-        <div class="minis" id="dbMinis"></div>
-      </div>
-      <button class="warnbox over" type="button" id="dbWarn" hidden></button>
-      <div id="budEmpty" hidden>
-        <div class="small muted" id="budEmptyText" style="margin-bottom:12px">No budget for this month yet.</div>
-        <div class="row2">
-          <button class="btn" type="button" id="budSet">Set a budget</button>
-          <button class="btn ghost" type="button" id="budCopyQuick" hidden>Copy last month</button>
+        <div class="proj" id="hSvStatus"></div>
+      </section>
+
+      <section class="card slide" aria-label="Budget">
+        <button class="slide-head" type="button" id="openBudget">
+          <span class="ico sm"><i data-icon="pie"></i></span>
+          <h2 id="dbBudTitle">Budget</h2>
+          <i data-icon="chevRight" class="chev"></i>
+        </button>
+        <div id="dbBudBody" class="bud-main" style="display:block">
+          <div class="bud-left">
+            <div class="eyebrow" id="dbLeftLbl">Left for spending</div>
+            <div class="amt num" id="dbLeft">$0.00</div>
+            <div class="small muted num" id="dbOf"></div>
+            <div class="bar" id="dbBar" style="width:100%"><i style="width:0%"></i></div>
+          </div>
+          <div class="list" id="dbTop" style="margin-top:6px"></div>
         </div>
-      </div>
-    </section>
+        <button class="warnbox over" type="button" id="dbWarn" hidden></button>
+        <div id="budEmpty" hidden>
+          <div class="small muted" id="budEmptyText" style="margin-bottom:12px">No budget for this month yet.</div>
+          <div class="row2">
+            <button class="btn" type="button" id="budSet">Set a budget</button>
+            <button class="btn ghost" type="button" id="budCopyQuick" hidden>Copy last month</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="dots" id="dots">
+      <button type="button" aria-label="Spending card" aria-current="true"></button>
+      <button type="button" aria-label="Savings card"></button>
+      <button type="button" aria-label="Budget card"></button>
+    </div>
 
     <div class="label">This month</div>
     <section class="card flush">
@@ -613,16 +700,23 @@ button.warnbox{cursor:pointer}
   <div class="page-top"><button type="button" data-back aria-label="Back"><i data-icon="chevLeft"></i></button><h1 id="budTitle">Budget</h1><span></span></div>
   <div class="page-body"><div class="wrap">
     <div id="budBody" class="wrap">
+      <section class="card bhead num" aria-label="Budget summary">
+        <div class="lbl">You are <b id="budLeftLbl" class="under">under budget</b></div>
+        <div class="amt"><span id="budLeft">$0.00</span> <span id="budLeftWord">left</span></div>
+        <div class="bar" id="budBar"><i style="width:0%"></i></div>
+        <div class="ends"><span><b id="budSpent">$0.00</b> spent</span><span><b id="budTotal">$0.00</b> budget</span></div>
+      </section>
       <div class="warnbox" id="pgWarn" hidden></div>
-      <section class="card">
-        <div class="stats num">
-          <div><span>Budgeted</span><b id="budTotal">$0.00</b></div>
-          <div><span>Spent</span><b id="budSpent">$0.00</b></div>
-          <div><span id="budLeftLbl">Left</span><b id="budLeft">$0.00</b></div>
-        </div>
+      <div class="label">Categories</div>
+      <section class="card" style="padding-top:6px;padding-bottom:6px">
         <div class="list" id="budList"></div>
       </section>
       <button class="btn ghost" type="button" id="budEdit"><i data-icon="pencil"></i>Edit budget</button>
+      <div class="label">Largest purchases</div>
+      <section class="card">
+        <div class="list" id="bigList"></div>
+        <button class="btn ghost" type="button" id="bigMore">See all expenses</button>
+      </section>
     </div>
     <section class="card" id="pgBudEmpty" hidden>
       <div class="empty" id="pgBudEmptyText">No budget for this month yet.</div>
@@ -955,16 +1049,67 @@ function progress() {
 const TITLES = { year: ["Your year", "2027 overview"], settings: ["Plan", "Your savings plan"], backup: ["Backup", "Keep your data safe"] };
 function renderTop() {
   const isMonth = view === "month";
-  $("prevM").classList.toggle("ghost", !isMonth); $("nextM").classList.toggle("ghost", !isMonth);
+  $("stripWrap").hidden = !isMonth;
   if (isMonth) {
     $("topHi").textContent = "Aloha, Rocky";
     $("monthTitle").textContent = `${MONTHS[cur - 1]} 2027`;
     $("monthType").textContent = `${isSummer(cur) ? "Summer" : "Regular"} month · save ${money(target(cur))}`;
-    $("prevM").disabled = cur === 1; $("nextM").disabled = cur === 12;
+    renderStrip();
   } else {
     const [t, sub] = TITLES[view];
     $("topHi").textContent = "Aloha, Rocky"; $("monthTitle").textContent = t; $("monthType").textContent = sub;
   }
+}
+
+/* ---------- home: month strip ---------- */
+let stripShown = 0;
+function renderStrip() {
+  const strip = $("mstrip");
+  if (!strip.children.length) {
+    for (let m = 1; m <= 12; m++) {
+      const b = el("button", { class: "mtile", type: "button", role: "tab", id: "mt-" + m, "aria-label": `${MONTHS[m - 1]} 2027` },
+        el("span", { class: "mb" }, el("i", { class: "in" }), el("i", { class: "out" })), el("span", { text: MSHORT[m - 1] }));
+      b.addEventListener("click", () => setMonth(m));
+      strip.append(b);
+    }
+  }
+  let max = 1; for (let m = 1; m <= 12; m++) max = Math.max(max, income(m), spent(m));
+  for (let m = 1; m <= 12; m++) {
+    const b = $("mt-" + m), [bi, bo] = b.querySelectorAll(".mb i");
+    bi.style.height = (income(m) / max * 100) + "%"; bo.style.height = (spent(m) / max * 100) + "%";
+    b.classList.toggle("on", m === cur); b.classList.toggle("summer", isSummer(m));
+    b.setAttribute("aria-selected", String(m === cur));
+  }
+  if (stripShown !== cur) {
+    // keep the chosen month in the middle of the strip
+    const t = $("mt-" + cur), left = t.offsetLeft - (strip.clientWidth - t.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: stripShown && !calm() ? "smooth" : "auto" });
+    stripShown = cur;
+  }
+}
+
+/* ---------- home: swipeable top cards ---------- */
+const slideIndex = () => { const c = $("carousel"); return Math.round(c.scrollLeft / Math.max(1, c.clientWidth - 22)); };
+function updateDots() {
+  const i = Math.min(2, Math.max(0, slideIndex()));
+  $("dots").querySelectorAll("button").forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+}
+$("carousel").addEventListener("scroll", () => requestAnimationFrame(updateDots), { passive: true });
+$("dots").querySelectorAll("button").forEach((d, k) => d.addEventListener("click", () => {
+  const c = $("carousel"), slide = c.children[k];
+  c.scrollTo({ left: slide.offsetLeft - parseFloat(getComputedStyle(c).paddingLeft), behavior: calm() ? "auto" : "smooth" });
+}));
+function renderHomeSavings(inc, sp, t) {
+  const act = inc - sp, started = inc > 0 || sp > 0;
+  $("hSvTitle").textContent = `Savings in ${MONTHS[cur - 1]}`;
+  drawSavingsDonut($("hDonut"), 128, 16, inc, sp, t);
+  const c = $("hSvC"); c.textContent = started ? money(act) : "–"; c.className = "num" + (act < 0 ? " neg" : "");
+  $("hSvSub").textContent = inc > 0 ? `${Math.round(Math.max(0, act) / inc * 100)}% of income` : "\u00a0";
+  $("hSvSaved").textContent = money(Math.max(0, act)); $("hSvSpent").textContent = money(sp); $("hSvTarget").textContent = money(t);
+  const st = $("hSvStatus");
+  if (inc <= 0) { st.className = "proj none"; st.textContent = "Add this month's paychecks to see your savings."; }
+  else if (act >= t - 0.005) { st.className = "proj"; st.textContent = act - t < 0.005 ? `Right on your ${money(t)} target.` : `${money(act - t)} ahead of your ${money(t)} target.`; }
+  else { st.className = "proj short"; st.textContent = act > 0 ? `${money(t - act)} more to reach your ${money(t)} target.` : `Spending is above income. Target ${money(t)}.`; }
 }
 
 /* ---------- home: header card with the spending pace chart ---------- */
@@ -1042,6 +1187,7 @@ function renderBudgetCard() {
   const any = hasBudget(cur), prev = prevBudgetMonth(cur);
   $("dbBudTitle").textContent = `${MONTHS[cur - 1]} Budget`;
   $("dbBudBody").hidden = !any; $("budEmpty").hidden = any;
+  $("dots").children[2].classList.remove("alert"); $("dbWarn").hidden = true;
   if (!any) {
     $("budEmptyText").textContent = `No budget for ${MONTHS[cur - 1]} yet. Set how much you plan to spend in each category.`;
     $("budCopyQuick").hidden = !prev;
@@ -1051,21 +1197,19 @@ function renderBudgetCard() {
   const total = budgetTotal(cur), sp = spent(cur), left = total - sp;
   const w = $("dbWarn"), c = budgetCheck(cur, total);
   w.hidden = c.state !== "over";
+  $("dots").children[2].classList.toggle("alert", c.state === "over" || left < -0.005);
   if (c.state === "over") showBudgetCheck(w, cur, total, false);
   $("dbLeftLbl").textContent = left >= -0.005 ? "Left for spending" : "Over budget by";
   $("dbLeft").textContent = money(Math.abs(left)); $("dbLeft").classList.toggle("neg", left < -0.005);
   $("dbOf").textContent = `${money(sp)} of ${money(total)} spent`;
   $("dbBar").classList.toggle("over", left < -0.005);
   $("dbBar").firstElementChild.style.width = Math.min(100, sp / total * 100) + "%";
-  // up to 4 mini rings for the biggest budgeted categories
-  const b = budgetOf(cur), by = spentBy(cur), minis = $("dbMinis"); minis.replaceChildren();
-  for (const [c, v] of Object.entries(b).sort((a, z) => z[1] - a[1]).slice(0, 4)) {
-    const s = by[c] || 0, over = s > v + 0.005, r = document.createElementNS(NS, "svg"); r.setAttribute("class", "r");
-    drawRing(r, 44, 3.5, Math.min(1, s / v), null, over ? "var(--bar-out)" : "var(--ring)");
-    const i = catIdx(c);
-    minis.append(el("div", { class: "mini", title: `${c}: ${money(s)} of ${money(v)}` }, r, el("div", { class: "in" }, icon(i >= 0 ? CAT_ICON[i] : "receipt"))));
-  }
+  // the 3 budgeted categories closest to (or past) their limit
+  const b = budgetOf(cur), by = spentBy(cur), top = $("dbTop"); top.replaceChildren();
+  const ranked = Object.entries(b).map(([c, v]) => [c, v, (by[c] || 0) / v]).sort((x, y) => y[2] - x[2]).slice(0, 3);
+  for (const [c, v, f] of ranked) top.append(budgetRow(c, v, by[c] || 0, true));
 }
+
 
 /* ---------- home: list rows ---------- */
 function renderRows(inc, sp, t) {
@@ -1310,34 +1454,53 @@ function showBudgetCheck(box, m, budgeted, full) {
 }
 
 /* ---------- budget page ---------- */
+function rowRing(cat, frac, over) {
+  const r = document.createElementNS(NS, "svg"); r.setAttribute("class", "r");
+  drawRing(r, 44, 3.5, Math.min(1, frac), null, over ? "#E08A1E" : "var(--ring)");
+  const i = catIdx(cat);
+  return el("div", { class: "rring" }, r, el("div", { class: "in" }, icon(i >= 0 ? CAT_ICON[i] : "receipt")), over ? el("span", { class: "bang", text: "!" }) : null);
+}
+function budgetRow(c, bud, s2, small) {
+  let right, sub, ring;
+  if (bud) {
+    const l = bud - s2, ov = l < -0.005;
+    ring = rowRing(c, s2 / bud, ov);
+    right = ov ? el("div", { class: "bleft" }, el("span", { class: "tag-over num", text: `${money(-l)} over` })) : el("div", { class: "bleft num", text: `${money(l)} left` });
+    sub = `${money(s2)} of ${money(bud)}`;
+  } else {
+    ring = rowRing(c, 0, false);
+    right = el("div", { class: "bleft num nob", text: "No budget" });
+    sub = `${money(s2)} spent`;
+  }
+  return el("div", { class: "brow2" + (small ? " sm" : "") }, ring, el("div", { class: "bname", text: c }), right, el("div", { class: "bsub num", text: sub }));
+}
 function renderBudget() {
   const b = budgetOf(cur), by = spentBy(cur), any = hasBudget(cur);
   $("budTitle").textContent = `${MONTHS[cur - 1]} budget`;
   $("budBody").hidden = !any; $("pgBudEmpty").hidden = any;
   $("pgBudEmptyText").textContent = `No budget for ${MONTHS[cur - 1]} yet.`;
   if (!any) return;
-  const total = budgetTotal(cur), sp = spent(cur), left = total - sp;
+  const total = budgetTotal(cur), sp = spent(cur), left = total - sp, over = left < -0.005;
+  // headline: "You are under budget / $X left"
+  const lbl = $("budLeftLbl");
+  lbl.textContent = over ? "over budget" : Math.abs(left) < 0.005 ? "right on budget" : "under budget"; lbl.className = over ? "over" : "under";
+  $("budLeft").textContent = money(Math.abs(left)); $("budLeftWord").textContent = over ? "over" : "left";
+  $("budSpent").textContent = money(sp); $("budTotal").textContent = money(total);
+  $("budBar").classList.toggle("over", over); $("budBar").firstElementChild.style.width = Math.min(100, sp / total * 100) + "%";
   $("pgWarn").hidden = false; showBudgetCheck($("pgWarn"), cur, total, true);
-  $("budTotal").textContent = money(total); $("budSpent").textContent = money(sp);
-  $("budLeftLbl").textContent = left >= 0 ? "Left" : "Over";
-  $("budLeft").textContent = money(Math.abs(left)); $("budLeft").classList.toggle("neg", left < 0);
+  // one row per category: ring shows how much of it is used
   const list = $("budList"); list.replaceChildren();
   const cats = [...CATS, ...Object.keys({ ...b, ...by }).filter(c => !CATS.includes(c))];
   for (const c of cats) {
-    const bud = Number(b[c]) || 0, s = by[c] || 0;
-    if (!bud && !s) continue;
-    let right, sub, bar = null;
-    if (bud) {
-      const l = bud - s, over = l < -0.005;
-      right = el("div", { class: "bleft num" + (over ? " over" : ""), text: over ? `${money(-l)} over` : `${money(l)} left` });
-      sub = `${money(s)} of ${money(bud)}`;
-      bar = el("div", { class: "btrack" }, el("i", { class: over ? "over" : "", style: `width:${Math.min(100, Math.max(s > 0 ? 3 : 0, s / bud * 100))}%` }));
-    } else {
-      right = el("div", { class: "bleft num nob", text: "No budget" });
-      sub = `${money(s)} spent, not in the budget`;
-    }
-    list.append(el("div", { class: "brow" }, catIcon(c, true), el("div", { class: "bname", text: c }), right, bar, el("div", { class: "bsub num", text: sub })));
+    const bud = Number(b[c]) || 0, s2 = by[c] || 0;
+    if (!bud && !s2) continue;
+    list.append(budgetRow(c, bud, s2, false));
   }
+  // largest purchases this month
+  const big = [...(monthDoc(cur).expenses || [])].sort((x, y) => y.amt - x.amt).slice(0, 3), bl = $("bigList"); bl.replaceChildren();
+  if (!big.length) bl.append(el("div", { class: "empty", text: "Your largest purchases show up here." }));
+  for (const e of big) bl.append(expRow(e, false));
+  $("bigMore").hidden = !big.length;
 }
 
 /* ---------- budget editor ---------- */
@@ -1542,6 +1705,7 @@ function renderBackup() {
 function renderMonth() {
   const t = target(cur), inc = income(cur), sp = spent(cur);
   renderHero(inc, sp, t);
+  renderHomeSavings(inc, sp, t);
   renderBudgetCard();
   renderRows(inc, sp, t);
   renderGoalRow();
@@ -1577,17 +1741,19 @@ let lastFocus = null;
 // turns on the system's own back swipe, which would run on top of ours and show two screens at once.
 const pageStack = [];
 function updateLock() { document.body.classList.toggle("locked", [...document.querySelectorAll(".page, .sheet-bg")].some(e => !e.hidden)); }
-const behind = () => [$("app"), document.querySelector(".band")];
+// What sits under a screen: the screen it was opened from, or the home screen.
+const homeLayer = () => [$("app"), document.querySelector(".band")];
+const behind = page => (page && page._under) || homeLayer();
 
 // p = how far the screen is pushed off to the right: 0 = fully open, 1 = gone.
 function setPageProgress(page, p) {
   const w = innerWidth;
   page.style.transform = `translate3d(${p * w}px,0,0)`;
   $("shade").style.opacity = String(1 - p);
-  for (const e of behind()) e.style.transform = p >= 1 ? "" : `translate3d(${-0.28 * w * (1 - p)}px,0,0)`;
+  for (const e of behind(page)) e.style.transform = p >= 1 ? "" : `translate3d(${-0.28 * w * (1 - p)}px,0,0)`;
 }
 function animatePage(page, to, ms, done) {
-  const els = [page, $("shade"), ...behind()];
+  const els = [page, $("shade"), ...behind(page)];
   if (calm()) { setPageProgress(page, to); done && done(); return; }
   for (const e of els) e.style.transition = `transform ${ms}ms ${EASE}, opacity ${ms}ms ${EASE}`;
   requestAnimationFrame(() => {
@@ -1601,12 +1767,15 @@ function openPage(id) {
   if (!page.hidden && !page._closing) return;
   clearTimeout(page._t); page._closing = false;
   lastFocus = document.activeElement;
+  // newest screen on top, with the dimming shade just below it
+  const below = pageStack.length ? $(pageStack[pageStack.length - 1]) : null;
+  page._under = below ? [below] : homeLayer();
+  page.style.zIndex = String(41 + pageStack.length * 2); $("shade").style.zIndex = String(40 + pageStack.length * 2);
   page.hidden = false; $("shade").hidden = false;
   page.querySelector(".page-body").scrollTop = 0;
   setPageProgress(page, 1); page.getBoundingClientRect();   // start just off screen
   animatePage(page, 0, 420);
   pageStack.push(id); updateLock();
-  page.querySelector("[data-back]").focus({ preventScroll: true });
 }
 // Slide the top screen away. Used by the back arrow, Escape, the iPhone back gesture and swipe-back.
 // The screen leaves pageStack right away; it hides when the slide ends.
@@ -1615,7 +1784,9 @@ function finishClose(page, ms) {
   page._closing = true;
   animatePage(page, 1, ms, () => {
     page._closing = false; page.hidden = true; page.style.transform = "";
-    if (!pageStack.length) { $("shade").hidden = true; for (const e of behind()) e.style.transform = ""; }
+    for (const e of behind(page)) e.style.transform = "";
+    if (!pageStack.length) $("shade").hidden = true;
+    else { const top = $(pageStack[pageStack.length - 1]); $("shade").style.zIndex = String(Number(top.style.zIndex) - 1); $("shade").style.opacity = "1"; }
     updateLock();
     if (lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll: true });
   });
@@ -1629,7 +1800,7 @@ function closeAllPagesNow() {
   pageStack.length = 0;
   for (const pg of document.querySelectorAll(".page")) { clearTimeout(pg._t); pg._closing = false; pg.hidden = true; pg.style.transform = ""; pg.style.transition = ""; }
   const sh = $("shade"); sh.hidden = true; sh.style.transition = ""; sh.style.opacity = "0";
-  for (const e of behind()) { e.style.transform = ""; e.style.transition = ""; }
+  for (const e of homeLayer()) { e.style.transform = ""; e.style.transition = ""; }
 }
 
 // Swipe right anywhere on a detail screen to go back. The screen follows your finger.
@@ -1646,7 +1817,7 @@ function attachSwipeBack(page) {
     if (!mode) {
       if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
       mode = mx > 0 && Math.abs(mx) > Math.abs(my) * 1.15 ? "h" : "v";
-      if (mode === "h") { clearTimeout(page._t); for (const x of [page, $("shade"), ...behind()]) x.style.transition = ""; }
+      if (mode === "h") { clearTimeout(page._t); for (const x of [page, $("shade"), ...behind(page)]) x.style.transition = ""; }
     }
     if (mode !== "h") return;
     e.preventDefault();
@@ -1711,8 +1882,10 @@ function attachSwipeDown(bg) {
 document.querySelectorAll(".sheet-bg").forEach(attachSwipeDown);
 
 // Change month with a short slide; swipe left or right on the home screen does the same.
-function changeMonth(dir) {
-  const n = cur + dir; if (view !== "month" || n < 1 || n > 12) return;
+function changeMonth(dir) { setMonth(cur + dir); }
+function setMonth(n) {
+  if (view !== "month" || n < 1 || n > 12 || n === cur) return;
+  const dir = n > cur ? 1 : -1;
   cur = n; renderAll();
   if (calm()) return;
   const v = $("view-month"), t = document.querySelector(".topbar .mid");
@@ -1721,7 +1894,7 @@ function changeMonth(dir) {
 (() => {
   const v = $("view-month"); let sx = null, sy = 0, mode = null, dx = 0;
   v.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || e.target.closest("input, select, textarea")) { sx = null; return; }
+    if (e.touches.length !== 1 || e.target.closest("input, select, textarea, .carousel")) { sx = null; return; }
     sx = e.touches[0].clientX; sy = e.touches[0].clientY; mode = null; dx = 0;
   }, { passive: true });
   v.addEventListener("touchmove", e => {
@@ -1761,8 +1934,8 @@ function defaultDate() {
   if (t.getFullYear() === 2027) return ymd(t);
   return `2027-${mk(cur)}-01`;
 }
-$("prevM").addEventListener("click", () => changeMonth(-1));
-$("nextM").addEventListener("click", () => changeMonth(1));
+$("openSavings").addEventListener("click", () => openPage("pg-save"));
+$("bigMore").addEventListener("click", () => openPage("pg-exp"));
 
 // Add-expense sheet
 function openAdd() {

@@ -195,6 +195,15 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
 .svlegend i.tick{width:4px;height:16px;border-radius:2px;background:var(--ink);margin:0 4px}
 .svlegend span{font-size:.78rem;font-weight:600;color:var(--muted)}
 .svlegend b{font-size:1rem;font-weight:800;overflow-wrap:anywhere}
+/* Budget vs savings target check */
+.warnbox{display:flex;gap:11px;align-items:flex-start;border-radius:14px;padding:12px 13px;font-size:.87rem;font-weight:600;line-height:1.4;text-align:left;width:100%;font-family:inherit;border:1px solid transparent}
+.warnbox svg{width:22px;height:22px;flex:none;margin-top:-1px}
+.warnbox b{font-weight:800}
+.warnbox small{display:block;font-weight:500;font-size:.78rem;opacity:.85;margin-top:2px}
+.warnbox.over{background:var(--amber-soft);color:#6E4C00;border-color:#F1DDA8} .warnbox.over svg{color:var(--amber)}
+.warnbox.ok{background:var(--good-soft);color:var(--good)}
+.warnbox.none{background:var(--surface-2);color:var(--muted)}
+button.warnbox{cursor:pointer}
 .proj{font-size:.88rem;font-weight:600;border-radius:14px;padding:11px 13px;background:var(--good-soft);color:var(--good)}
 .proj.short{background:var(--amber-soft);color:var(--amber)}
 .proj.none{background:var(--surface-2);color:var(--muted)}
@@ -391,6 +400,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
         </div>
         <div class="minis" id="dbMinis"></div>
       </div>
+      <button class="warnbox over" type="button" id="dbWarn" hidden></button>
       <div id="budEmpty" hidden>
         <div class="small muted" id="budEmptyText" style="margin-bottom:12px">No budget for this month yet.</div>
         <div class="row2">
@@ -603,6 +613,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
   <div class="page-top"><button type="button" data-back aria-label="Back"><i data-icon="chevLeft"></i></button><h1 id="budTitle">Budget</h1><span></span></div>
   <div class="page-body"><div class="wrap">
     <div id="budBody" class="wrap">
+      <div class="warnbox" id="pgWarn" hidden></div>
       <section class="card">
         <div class="stats num">
           <div><span>Budgeted</span><b id="budTotal">$0.00</b></div>
@@ -634,7 +645,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{margin:0}
     <div class="budfoot num">
       <div class="budfoot-row"><span>Total budgeted</span><b id="bfTotal">$0.00</b></div>
       <div class="budfoot-row muted small"><span id="bfIncLbl">Income this month</span><span id="bfInc">$0.00</span></div>
-      <div class="proj" id="bfProj"></div>
+      <div class="warnbox" id="bfProj" role="status"></div>
       <div class="msg err" id="budMsg" role="status"></div>
       <div class="row2">
         <button class="btn ghost" type="button" id="budCancel">Cancel</button>
@@ -1038,6 +1049,9 @@ function renderBudgetCard() {
     return;
   }
   const total = budgetTotal(cur), sp = spent(cur), left = total - sp;
+  const w = $("dbWarn"), c = budgetCheck(cur, total);
+  w.hidden = c.state !== "over";
+  if (c.state === "over") showBudgetCheck(w, cur, total, false);
   $("dbLeftLbl").textContent = left >= -0.005 ? "Left for spending" : "Over budget by";
   $("dbLeft").textContent = money(Math.abs(left)); $("dbLeft").classList.toggle("neg", left < -0.005);
   $("dbOf").textContent = `${money(sp)} of ${money(total)} spent`;
@@ -1253,15 +1267,49 @@ function projMonth(m) {
 }
 function projSeries() { const out = []; let t = S.settings.start; for (let m = 1; m <= 12; m++) { t += projMonth(m); out.push(t); } return out; }
 
-/* ---------- budget page ---------- */
-// "If you stick to this budget" line, used by the budget editor.
-function projText(box, inc, budgeted, t) {
-  box.className = "proj";
-  if (inc <= 0) { box.classList.add("none"); box.textContent = "Add this month's paychecks to see what this budget saves."; return; }
-  const proj = inc - budgeted;
-  if (proj >= t - 0.005) box.textContent = `Sticking to this budget saves ${money(proj)}. That's ${proj - t < 0.005 ? "exactly" : money(proj - t) + " more than"} your ${money(t)} target.`;
-  else { box.classList.add("short"); box.textContent = `Sticking to this budget saves ${money(Math.max(0, proj))}. That's ${money(t - proj)} short of your ${money(t)} target.`; }
+/* ---------- budget vs savings target ---------- */
+// Income to check a budget against: this month's paychecks, or, before any are entered,
+// an estimate from the average paycheck so far times this month's paydays.
+function plannedIncome(m) {
+  const inc = income(m);
+  if (inc > 0) return { v: inc, est: false };
+  const checks = [];
+  for (let i = 1; i <= 12; i++) for (const v of Object.values((S.months[mk(i)] || {}).checks || {})) if (v > 0) checks.push(v);
+  if (!checks.length) return null;
+  const avg = checks.reduce((a, b) => a + b, 0) / checks.length, n = PAY.filter(([d]) => Number(d.slice(5, 7)) === m).length;
+  return { v: cents(avg * n), est: true, avg: cents(avg), n };
 }
+// Is this budget small enough to still save the month's target?
+// Most you can budget = income - target. Over = budget - that.
+function budgetCheck(m, budgeted) {
+  const t = target(m), pi = plannedIncome(m);
+  if (!pi) return { state: "unknown", t };
+  const room = pi.v - t, over = budgeted - room;
+  return { state: over > 0.005 ? "over" : "ok", t, inc: pi.v, est: pi.est, avg: pi.avg, n: pi.n, room, over, saves: pi.v - budgeted };
+}
+// Fill a .warnbox with the result. full = longer wording (budget editor and budget screen).
+function showBudgetCheck(box, m, budgeted, full) {
+  const c = budgetCheck(m, budgeted);
+  box.replaceChildren(); box.className = box.className.replace(/\b(over|ok|none)\b/g, "").trim() + " " + (c.state === "unknown" ? "none" : c.state);
+  const estNote = c.est ? `Estimated from your average paycheck (${money(c.avg)} × ${c.n} paydays), because no ${MONTHS[m - 1]} paychecks are entered yet.` : "";
+  const body = el("div");
+  if (c.state === "unknown") {
+    box.append(icon("info"), body);
+    body.append("Add a paycheck to check this budget against your savings target.");
+  } else if (c.state === "over") {
+    box.append(icon("warn"), body);
+    body.append(el("b", { text: `Over by ${money(c.over)}. ` }),
+      `This budget leaves ${money(Math.max(0, c.saves))} for savings, but your ${MONTHS[m - 1]} target is ${money(c.t)}.`);
+    if (full) body.append(el("small", { text: `To stay on track, budget ${money(Math.max(0, c.room))} or less: ${money(c.inc)} ${c.est ? "estimated " : ""}income minus ${money(c.t)} savings. ${estNote}`.trim() }));
+  } else {
+    box.append(icon("check"), body);
+    body.append(c.over > -0.005 ? `This budget saves exactly your ${money(c.t)} target.` : `This budget saves ${money(c.saves)}, ${money(c.saves - c.t)} more than your ${money(c.t)} target.`);
+    if (full && c.est) body.append(el("small", { text: estNote }));
+  }
+  return c;
+}
+
+/* ---------- budget page ---------- */
 function renderBudget() {
   const b = budgetOf(cur), by = spentBy(cur), any = hasBudget(cur);
   $("budTitle").textContent = `${MONTHS[cur - 1]} budget`;
@@ -1269,6 +1317,7 @@ function renderBudget() {
   $("pgBudEmptyText").textContent = `No budget for ${MONTHS[cur - 1]} yet.`;
   if (!any) return;
   const total = budgetTotal(cur), sp = spent(cur), left = total - sp;
+  $("pgWarn").hidden = false; showBudgetCheck($("pgWarn"), cur, total, true);
   $("budTotal").textContent = money(total); $("budSpent").textContent = money(sp);
   $("budLeftLbl").textContent = left >= 0 ? "Left" : "Over";
   $("budLeft").textContent = money(Math.abs(left)); $("budLeft").classList.toggle("neg", left < 0);
@@ -1329,13 +1378,18 @@ function readBudRows() {
   return ok ? out : null;
 }
 function updateBudFoot() {
-  const b = readBudRows(), total = b ? Object.values(b).reduce((a, x) => a + x, 0) : NaN, inc = income(cur);
+  const b = readBudRows(), total = b ? Object.values(b).reduce((a, x) => a + x, 0) : NaN, pi = plannedIncome(cur);
   $("bfTotal").textContent = b ? money(total) : "–";
-  $("bfIncLbl").textContent = `Income in ${MONTHS[cur - 1]}`; $("bfInc").textContent = money(inc);
-  if (b) projText($("bfProj"), inc, total, target(cur)); else $("bfProj").textContent = "";
+  $("bfIncLbl").textContent = pi && pi.est ? `Estimated income in ${MONTHS[cur - 1]}` : `Income in ${MONTHS[cur - 1]}`;
+  $("bfInc").textContent = pi ? money(pi.v) : "No paychecks yet";
+  let over = false;
+  if (b && total > 0) { $("bfProj").hidden = false; over = showBudgetCheck($("bfProj"), cur, total, true).state === "over"; }
+  else $("bfProj").hidden = true;
+  $("budSave").textContent = over ? "Save anyway" : "Save budget";
   $("budMsg").textContent = b ? "" : "Fix the amounts in red. Use numbers only, like 150 or 22.50.";
 }
 $("budEdit").addEventListener("click", () => openBudget(0));
+$("dbWarn").addEventListener("click", () => openBudget(0));
 $("budSet").addEventListener("click", () => openBudget(0));
 $("budSet2").addEventListener("click", () => openBudget(0));
 $("budCopyQuick").addEventListener("click", () => openBudget(prevBudgetMonth(cur)));
@@ -1351,7 +1405,10 @@ $("budSave").addEventListener("click", () => {
   if (!b) { updateBudFoot(); return; }
   monthDoc(cur).budget = b;
   persist(); closeSheet("budBg"); renderAll();
-  toast(Object.keys(b).length ? `${MONTHS[cur - 1]} budget saved: ${money(budgetTotal(cur))}` : `${MONTHS[cur - 1]} budget cleared`);
+  const c = budgetCheck(cur, budgetTotal(cur));
+  toast(!Object.keys(b).length ? `${MONTHS[cur - 1]} budget cleared`
+    : c.state === "over" ? `Budget saved, but it's ${money(c.over)} over what lets you save ${money(c.t)}.`
+    : `${MONTHS[cur - 1]} budget saved: ${money(budgetTotal(cur))}`);
 });
 
 /* ---------- render: year ---------- */

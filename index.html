@@ -1190,9 +1190,11 @@ function show(v) {
 /* ---------- wiring ---------- */
 CATS.forEach(c => $("fCat").append(el("option", { value: c, text: c })));
 const lastCat = lsGet(KEY_CAT); if (lastCat && CATS.includes(lastCat)) $("fCat").value = lastCat; else $("fCat").value = "Groceries";
+// New expenses start on today's date (checked fresh every time + is tapped).
+// Before 2027 starts, there is no "today" in the plan, so use the 1st of the month being viewed.
 function defaultDate() {
   const t = new Date();
-  if (t.getFullYear() === 2027 && t.getMonth() + 1 === cur) return `2027-${mk(cur)}-${mk(t.getDate())}`;
+  if (t.getFullYear() === 2027) return ymd(t);
   return `2027-${mk(cur)}-01`;
 }
 $("prevM").addEventListener("click", () => { if (cur > 1) { cur--; renderAll(); } });

@@ -210,6 +210,38 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .lrow .p{font-size:.76rem;color:var(--muted);font-weight:600}
 .lrow b{font-weight:800}
 
+/* Transactions (Rocket Money style) */
+.tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.tx + .tx{border-top:1px solid var(--line)}
+.tx:active{opacity:.6}
+.tx .tico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.tx .tico svg{width:22px;height:22px}
+.tx .t{font-weight:700;font-size:1rem;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .s{font-size:.82rem;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .a{font-weight:800;font-size:1.02rem;white-space:nowrap}
+.txcard{padding-top:4px;padding-bottom:4px;gap:0}
+.dayhead{display:flex;justify-content:space-between;align-items:baseline;font-size:.76rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);margin:8px 4px -6px}
+.dayhead span{letter-spacing:0;text-transform:none;font-weight:700;color:var(--muted);font-size:.82rem}
+.days{display:flex;flex-direction:column;gap:14px}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted);pointer-events:none}
+.search input{padding-left:42px;background:var(--surface);border-color:var(--line);border-radius:99px;box-shadow:var(--shadow)}
+.exp-sum{flex-direction:row;justify-content:space-between;align-items:flex-end}
+.exp-sum .big{font-size:2rem}
+/* Expense details sheet */
+.txd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:4px 0 2px}
+.txd .tico{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.txd .tico svg{width:30px;height:30px}
+.txd .amt{font-size:2.2rem;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-top:6px}
+.txd .ttl{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.kv{display:flex;flex-direction:column;background:var(--surface-2);border-radius:16px;padding:2px 14px}
+.kv div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;font-size:.92rem}
+.kv div + div{border-top:1px solid var(--line)}
+.kv span{color:var(--muted);font-weight:600}
+.kv b{font-weight:700;text-align:right;overflow-wrap:anywhere}
+.btn.ghost.del-btn{color:var(--bad);border-color:#F0C9C1}
+.btn.ghost.del-btn.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+
 /* Expenses list */
 .list{display:flex;flex-direction:column}
 .day{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 0 4px}
@@ -564,7 +596,7 @@ button.warnbox{cursor:pointer}
     </section>
 
     <div class="label">Recent <button class="linkbtn" type="button" id="seeAll">See all</button></div>
-    <section class="card">
+    <section class="card txcard">
       <div class="list" id="recentList"></div>
     </section>
 
@@ -689,14 +721,18 @@ button.warnbox{cursor:pointer}
 <section class="page" id="pg-exp" role="dialog" aria-modal="true" aria-labelledby="pg-exp-t" hidden>
   <div class="page-top"><button type="button" data-back aria-label="Back"><i data-icon="chevLeft"></i></button><h1 id="pg-exp-t">Expenses</h1><button type="button" id="expAdd" aria-label="Add an expense"><i data-icon="plus"></i></button></div>
   <div class="page-body"><div class="wrap">
+    <section class="card exp-sum" aria-label="Spending total">
+      <div><div class="eyebrow" id="expSumLbl">Spent this month</div><div class="big num" id="expSum">$0.00</div></div>
+      <span class="small muted num" id="expCount"></span>
+    </section>
+    <label class="search" aria-label="Search expenses"><i data-icon="search"></i><input type="search" id="expSearch" placeholder="Search by name, category or amount" autocomplete="off"></label>
+    <div class="days" id="expList"></div>
+    <div class="label">Top spends</div>
     <section class="card" aria-label="Top spends">
-      <div class="card-head"><h2 id="topTitle">Top spends</h2><span class="small muted num" id="expCount"></span></div>
       <div class="tip" id="tip" hidden><span class="ico sm"><i data-icon="bulb"></i></span><span id="tipText"></span></div>
       <div class="top3" id="top3"></div>
       <div class="empty" id="topEmpty">Your biggest spending categories show up here as you log expenses.</div>
-    </section>
-    <section class="card" aria-label="All expenses">
-      <div class="list" id="expList"></div>
+      <h2 id="topTitle" hidden>Top spends</h2>
     </section>
   </div></div>
 </section>
@@ -751,7 +787,7 @@ button.warnbox{cursor:pointer}
       </section>
       <button class="btn ghost" type="button" id="budEdit"><i data-icon="pencil"></i>Edit budget</button>
       <div class="label">Largest purchases</div>
-      <section class="card">
+      <section class="card txcard" style="padding-bottom:16px">
         <div class="list" id="bigList"></div>
         <button class="btn ghost" type="button" id="bigMore">See all expenses</button>
       </section>
@@ -783,6 +819,24 @@ button.warnbox{cursor:pointer}
         <button class="btn ghost" type="button" id="budCancel">Cancel</button>
         <button class="btn" type="button" id="budSave">Save budget</button>
       </div>
+    </div>
+  </section>
+</div>
+
+<!-- EXPENSE DETAILS SHEET -->
+<div class="sheet-bg" id="txBg" hidden>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="txTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="sheet-head"><span></span><button class="close" type="button" id="txClose" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="txd" style="margin-top:-30px">
+      <span class="tico" id="txIco"></span>
+      <div class="amt num" id="txAmt">$0.00</div>
+      <div class="ttl" id="txTitle"></div>
+    </div>
+    <div class="kv" id="txKv"></div>
+    <div class="btns">
+      <button class="btn ghost" type="button" id="txEdit"><i data-icon="pencil"></i>Edit expense</button>
+      <button class="btn ghost del-btn" type="button" id="txDel"><i data-icon="trash"></i><span>Delete expense</span></button>
     </div>
   </section>
 </div>
@@ -871,6 +925,8 @@ const ICONS = {
   piggy: '<path d="M5.5 11.2C5.5 8 8.4 6 12 6c1.4 0 2.7.3 3.8.9L18.5 5v3.4c.8.7 1.3 1.6 1.5 2.6h1v3h-1.4a6.5 6.5 0 0 1-2.1 2.4V19h-2.6v-1.4a9 9 0 0 1-3.8 0V19H8.5v-2.6a5.6 5.6 0 0 1-3-5.2z"/><path d="M15 10.2v.01M3 9.5c0 1.2.8 1.8 2.5 1.8"/>',
   coins: '<ellipse cx="9" cy="7" rx="5.5" ry="2.5"/><path d="M3.5 7v4c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V7"/><path d="M9.5 15.4c1.1 1 3 1.6 5 1.6 3 0 5.5-1.1 5.5-2.5v-4c0-1.2-1.8-2.2-4.3-2.4"/><path d="M20 14.5v3c0 1.4-2.5 2.5-5.5 2.5-2.2 0-4.1-.6-5-1.5"/>',
   pie: '<path d="M12 3.5v8.5h8.5"/><path d="M20.5 12A8.5 8.5 0 1 1 12 3.5"/>',
+  trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5.5M14 11v5.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
   pencil: '<path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/>',
   bulb: '<path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.8V16h5.4v-.4c0-.7.3-1.3.9-1.8A6 6 0 0 0 12 3z"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.7 2.7L16.2 9.6"/>',
@@ -1326,42 +1382,63 @@ function renderBreakdown(sp) {
 /* ---------- expenses ---------- */
 const sortedExps = m => [...(monthDoc(m).expenses || [])].sort((a, b) => (b.date || "").localeCompare(a.date || "") || (b.ts || 0) - (a.ts || 0));
 const dayLabel = (d, long) => new Date((d || "2027-01-01") + "T12:00:00").toLocaleDateString("en-US", long ? { weekday: "long", month: "long", day: "numeric" } : { month: "short", day: "numeric" });
-function expRow(e, withDelete) {
-  let del = null;
-  if (withDelete) {
-    del = el("button", { class: "del", type: "button", "aria-label": "Delete " + e.cat + " " + money(e.amt), text: "Delete" });
-    del.addEventListener("click", () => {
-      if (!del.classList.contains("armed")) { del.classList.add("armed"); del.textContent = "Confirm"; setTimeout(() => { if (del.isConnected) { del.classList.remove("armed"); del.textContent = "Delete"; } }, 3500); return; }
-      const doc = monthDoc(cur); doc.expenses = doc.expenses.filter(x => x.id !== e.id);
-      persist(); renderAll(); toast(`Deleted ${money(e.amt)} ${e.cat}`);
-    });
-  }
-  return el("div", { class: "exp" }, catIcon(e.cat, true),
-    el("div", { style: "min-width:0" }, el("div", { class: "cat", text: e.note || e.cat }), el("div", { class: "sub", text: withDelete ? (e.note ? e.cat : "") : `${e.note ? e.cat + " · " : ""}${dayLabel(e.date)}` })),
-    el("div", { class: "amt num", text: "−" + money(e.amt) }), del || el("span"));
+// "Today", "Yesterday", or "Wednesday, Feb 24"
+function dayHead(d) {
+  const t = new Date(), td = ymd(t), y = new Date(t.getTime() - 864e5);
+  if (d === td) return "Today";
+  if (d === ymd(y)) return "Yesterday";
+  return new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 }
+// Colored circle with the category icon
+function txIcon(cat, cls) {
+  const col = catColor(cat), i = catIdx(cat);
+  return el("span", { class: cls || "tico", style: `background:${col}24;color:${col}`, "aria-hidden": "true" }, icon(i >= 0 ? CAT_ICON[i] : "receipt"));
+}
+// One purchase row. withDate: show the date under the name (lists not grouped by day).
+function txRow(e, withDate) {
+  const title = e.note || e.cat;
+  const sub = withDate ? `${e.note ? e.cat + " · " : ""}${dayLabel(e.date)}` : (e.note ? e.cat : dayLabel(e.date));
+  const r = el("button", { class: "tx exp", type: "button", "data-id": e.id, "aria-label": `${title}, ${money(e.amt)}, ${dayLabel(e.date)}. Tap for details.` },
+    txIcon(e.cat), el("div", { style: "min-width:0" }, el("div", { class: "t", text: title }), el("div", { class: "s", text: sub })),
+    el("div", { class: "a num", text: money(e.amt) }));
+  r.addEventListener("click", () => openTx(e.id, Number(e.date.slice(5, 7))));
+  return r;
+}
+const expRow = e => txRow(e, true);
+function renderExpenseList() {
+  const q = $("expSearch").value.trim().toLowerCase();
+  const all = sortedExps(cur);
+  const exps = !q ? all : all.filter(e => (e.note || "").toLowerCase().includes(q) || e.cat.toLowerCase().includes(q) || money(e.amt).includes(q) || String(e.amt).includes(q));
+  const list = $("expList"); list.replaceChildren();
+  if (!all.length) { list.append(el("section", { class: "card" }, el("div", { class: "empty", text: "No expenses logged for this month yet. Tap + to add your first one." }))); return; }
+  if (!exps.length) { list.append(el("section", { class: "card" }, el("div", { class: "empty", text: `Nothing matches "${$("expSearch").value.trim()}".` }))); return; }
+  // one card per day, with the day's total
+  const groups = [];
+  for (const e of exps) { const g = groups[groups.length - 1]; if (g && g.d === e.date) g.items.push(e); else groups.push({ d: e.date, items: [e] }); }
+  for (const g of groups) {
+    const tot = g.items.reduce((a, e) => a + e.amt, 0);
+    const card = el("section", { class: "card txcard" });
+    for (const e of g.items) card.append(txRow(e, false));
+    list.append(el("div", { class: "dayhead" }, document.createTextNode(dayHead(g.d)), el("span", { class: "num", text: money(tot) })), card);
+  }
+}
+$("expSearch").addEventListener("input", renderExpenseList);
 function renderExpenses(inc, t) {
-  const exps = sortedExps(cur);
+  const exps = sortedExps(cur), sp = spent(cur);
   // recent on home
   const rec = $("recentList"); rec.replaceChildren();
-  if (!exps.length) rec.append(el("div", { class: "empty", text: "No expenses yet. Tap + to log your first one." }));
-  for (const e of exps.slice(0, 3)) rec.append(expRow(e, false));
+  if (!exps.length) rec.append(el("div", { class: "empty", style: "margin:14px 0", text: "No expenses yet. Tap + to log your first one." }));
+  for (const e of exps.slice(0, 3)) rec.append(txRow(e, true));
   $("seeAll").hidden = !exps.length;
-  // full list page
+  // expenses screen
   $("pg-exp-t").textContent = `${MONTHS[cur - 1]} expenses`;
-  $("expCount").textContent = exps.length ? `${exps.length} item${exps.length > 1 ? "s" : ""}` : "";
-  const list = $("expList"); list.replaceChildren();
-  if (!exps.length) list.append(el("div", { class: "empty", text: "No expenses logged for this month yet. Tap + to add your first one." }));
-  let lastDay = "";
-  for (const e of exps) {
-    if (e.date !== lastDay) { lastDay = e.date; list.append(el("div", { class: "day", text: dayLabel(e.date, true) })); }
-    list.append(expRow(e, true));
-  }
+  $("expSumLbl").textContent = `Spent in ${MONTHS[cur - 1]}`; $("expSum").textContent = money(sp);
+  $("expCount").textContent = exps.length ? `${exps.length} expense${exps.length > 1 ? "s" : ""}` : "";
+  renderExpenseList();
   // top 3 and a tip
-  const by = spentBy(cur), rows = Object.entries(by).sort((a, b) => b[1] - a[1]), room = inc - t - spent(cur);
-  $("topTitle").textContent = `Top spends`;
+  const by = spentBy(cur), rows = Object.entries(by).sort((a, b) => b[1] - a[1]), room = inc - t - sp;
   const top3 = $("top3"); top3.replaceChildren();
-  for (const [c, v] of rows.slice(0, 3)) top3.append(el("div", { class: "top" }, catIcon(c, true), el("b", { class: "num", text: money(v) }), el("span", { text: c })));
+  for (const [c, v] of rows.slice(0, 3)) top3.append(el("div", { class: "top" }, txIcon(c, "ico sm"), el("b", { class: "num", text: money(v) }), el("span", { text: c })));
   top3.hidden = !rows.length;
   const tip = $("tip");
   if (rows.length) {
@@ -1372,6 +1449,39 @@ function renderExpenses(inc, t) {
   } else tip.hidden = true;
   $("topEmpty").hidden = !!rows.length;
 }
+
+/* ---------- expense details sheet ---------- */
+let txOpen = null; // { id, m }
+const findExp = (id, m) => (monthDoc(m).expenses || []).find(x => x.id === id);
+function openTx(id, m) {
+  const e = findExp(id, m); if (!e) return;
+  txOpen = { id, m };
+  const ic = $("txIco"); ic.replaceWith(txIcon(e.cat)); $("txAmt").previousElementSibling.id = "txIco";
+  $("txAmt").textContent = money(e.amt); $("txTitle").textContent = e.note || e.cat;
+  const kv = $("txKv"); kv.replaceChildren();
+  const row = (k, v) => kv.append(el("div", {}, el("span", { text: k }), el("b", { text: v })));
+  row("Category", e.cat);
+  row("Date", new Date(e.date + "T12:00:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }));
+  if (e.note) row("Note", e.note);
+  const bud = Number(budgetOf(m)[e.cat]) || 0;
+  if (bud) { const l = bud - (spentBy(m)[e.cat] || 0); row(`${MONTHS[m - 1]} budget`, l >= -0.005 ? `${money(l)} left of ${money(bud)}` : `${money(-l)} over ${money(bud)}`); }
+  disarmDel();
+  openSheet("txBg");
+}
+let delTimer = 0;
+function disarmDel() { clearTimeout(delTimer); const d = $("txDel"); d.classList.remove("armed"); d.querySelector("span").textContent = "Delete expense"; }
+$("txDel").addEventListener("click", () => {
+  const d = $("txDel");
+  if (!d.classList.contains("armed")) { d.classList.add("armed"); d.querySelector("span").textContent = "Tap again to delete"; delTimer = setTimeout(disarmDel, 3500); return; }
+  const { id, m } = txOpen || {}, e = txOpen && findExp(id, m); if (!e) return;
+  const doc = monthDoc(m); doc.expenses = doc.expenses.filter(x => x.id !== id);
+  persist(); closeSheet("txBg"); renderAll(); toast(`Deleted ${money(e.amt)} ${e.note || e.cat}`);
+});
+$("txEdit").addEventListener("click", () => {
+  const { id, m } = txOpen || {}, e = txOpen && findExp(id, m); if (!e) return;
+  closeSheet("txBg"); setTimeout(() => openAdd(e), 120);
+});
+$("txClose").addEventListener("click", () => closeSheet("txBg"));
 
 /* ---------- paychecks page ---------- */
 let payBuiltFor = 0;
@@ -1525,7 +1635,7 @@ function renderBudget() {
   // largest purchases this month
   const big = [...(monthDoc(cur).expenses || [])].sort((x, y) => y.amt - x.amt).slice(0, 3), bl = $("bigList"); bl.replaceChildren();
   if (!big.length) bl.append(el("div", { class: "empty", text: "Your largest purchases show up here." }));
-  for (const e of big) bl.append(expRow(e, false));
+  for (const e of big) bl.append(txRow(e, true));
   $("bigMore").hidden = !big.length;
 }
 
@@ -1965,8 +2075,15 @@ $("bigMore").addEventListener("click", () => openPage("pg-exp"));
 $("dbMore").addEventListener("click", () => openPage("pg-budget"));
 
 // Add-expense sheet
-function openAdd() {
-  $("fDate").value = defaultDate(); $("addMsg").textContent = "";
+// Add a new expense, or edit one (pass the expense)
+let editing = null; // { id, m, ts }
+function openAdd(e) {
+  editing = e && e.id ? { id: e.id, m: Number(e.date.slice(5, 7)), ts: e.ts } : null;
+  $("sheetTitle").textContent = editing ? "Edit expense" : "Add an expense";
+  $("addBtn").textContent = editing ? "Save changes" : "Add expense";
+  if (editing) { $("fAmt").value = Number(e.amt).toFixed(2); $("fCat").value = CATS.includes(e.cat) ? e.cat : $("fCat").value; $("fDate").value = e.date; $("fNote").value = e.note || ""; }
+  else { $("fAmt").value = ""; $("fNote").value = ""; $("fDate").value = defaultDate(); }
+  $("addMsg").textContent = "";
   openSheet("sheetBg"); updateCatHint();
   $("fAmt").focus();
 }
@@ -1985,12 +2102,12 @@ function updateCatHint() {
 }
 $("fCat").addEventListener("change", updateCatHint);
 $("fDate").addEventListener("change", updateCatHint);
-$("fab").addEventListener("click", openAdd);
+$("fab").addEventListener("click", () => openAdd());
 $("sheetClose").addEventListener("click", () => closeSheet("sheetBg"));
-for (const id of ["sheetBg", "budBg"]) $(id).addEventListener("click", e => { if (e.target === $(id)) closeSheet(id); });
+for (const id of ["sheetBg", "budBg", "txBg"]) $(id).addEventListener("click", e => { if (e.target === $(id)) closeSheet(id); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
-  for (const id of ["budBg", "sheetBg"]) if (!$(id).hidden) { closeSheet(id); return; }
+  for (const id of ["budBg", "sheetBg", "txBg"]) if (!$(id).hidden) { closeSheet(id); return; }
   if (pageStack.length) closeTopPage();
 });
 $("addForm").addEventListener("submit", ev => {
@@ -1998,8 +2115,17 @@ $("addForm").addEventListener("submit", ev => {
   const msg = $("addMsg"), amt = parseMoney($("fAmt").value), date = $("fDate").value, cat = $("fCat").value;
   if (!(amt > 0)) { msg.className = "msg err"; msg.textContent = "Type an amount greater than $0, like 12.50."; $("fAmt").focus(); return; }
   if (!/^2027-\d\d-\d\d$/.test(date)) { msg.className = "msg err"; msg.textContent = "Pick a date in 2027."; return; }
-  const m = Number(date.slice(5, 7));
-  monthDoc(m).expenses.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), date, cat, amt, note: $("fNote").value.trim().slice(0, 120) });
+  const m = Number(date.slice(5, 7)), note = $("fNote").value.trim().slice(0, 120);
+  if (editing) {
+    // replace the old entry (it may move to another month if the date changed)
+    const old = monthDoc(editing.m); old.expenses = old.expenses.filter(x => x.id !== editing.id);
+    monthDoc(m).expenses.push({ id: editing.id, ts: editing.ts || Date.now(), date, cat, amt, note });
+    persist(); lsSet(KEY_CAT, cat); editing = null;
+    $("fAmt").value = ""; $("fNote").value = ""; msg.textContent = "";
+    closeSheet("sheetBg"); toast(`Expense updated: ${money(amt)} ${note || cat}`); renderAll();
+    return;
+  }
+  monthDoc(m).expenses.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ts: Date.now(), date, cat, amt, note });
   persist();
   lsSet(KEY_CAT, cat);
   $("fAmt").value = ""; $("fNote").value = ""; msg.textContent = "";

@@ -101,6 +101,29 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .hsv .ring-c b{font-size:1.2rem}
 .hsv .ring-c b.neg{color:var(--bad)}
 
+/* Savings: target bar + where-your-pay-went bar */
+.sviz{display:flex;flex-direction:column;gap:16px;flex:1}
+.sv-hero .big{font-size:2.1rem}
+.sv-hero .big.neg{color:var(--bad)}
+.sv-block{display:flex;flex-direction:column;gap:8px}
+.sv-row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.86rem;font-weight:700;color:var(--ink-2)}
+.sv-row b{font-weight:800;color:var(--ink)}
+.sv-row.sub{font-size:.78rem;font-weight:600;color:var(--muted)}
+.sv-row.sub .hit{color:var(--good);font-weight:800}
+.tbar{height:14px;border-radius:99px;background:var(--ring-track);overflow:hidden}
+.tbar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#26B57F,#0F8A5F);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.split{display:flex;gap:3px;height:14px;border-radius:99px;overflow:hidden;background:var(--ring-track)}
+.split i{display:block;height:100%;transition:flex-basis .5s cubic-bezier(.2,.8,.2,1);flex:0 0 0}
+.split .s-spent{background:var(--bar-out)} .split .s-saved{background:var(--ring)}
+.split-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.split-legend div{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:center}
+.split-legend i{width:10px;height:10px;border-radius:3px;grid-row:1 / span 3}
+.split-legend .dot-spent{background:var(--bar-out)} .split-legend .dot-saved{background:var(--ring)}
+.split-legend span{font-size:.76rem;font-weight:600;color:var(--muted)}
+.split-legend b{font-size:1rem;font-weight:800}
+.split-legend em{font-style:normal;font-size:.74rem;color:var(--muted);font-weight:600}
+#hSvStatus{margin-top:auto}
+
 /* Hero: spent this month */
 .hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 12px;flex-wrap:wrap}
 .hero-top > div{min-width:0}
@@ -452,18 +475,25 @@ button.warnbox{cursor:pointer}
           <h2 id="hSvTitle">Savings</h2>
           <i data-icon="chevRight" class="chev"></i>
         </button>
-        <div class="hsv">
-          <div class="ring" style="width:128px;height:128px">
-            <svg id="hDonut" aria-hidden="true"></svg>
-            <div class="ring-c"><small>saved</small><b class="num" id="hSvC">–</b><small id="hSvSub">&nbsp;</small></div>
+        <div class="sviz">
+          <div class="sv-hero">
+            <div><div class="eyebrow">Saved this month</div><div class="big num" id="hSvAmt">$0.00</div><div class="small muted num" id="hSvSub">&nbsp;</div></div>
           </div>
-          <div class="svlegend num">
-            <div><i style="background:var(--ring)"></i><span>Saved</span><b id="hSvSaved">$0.00</b></div>
-            <div><i style="background:var(--bar-out)"></i><span>Spent</span><b id="hSvSpent">$0.00</b></div>
-            <div><i class="tick"></i><span>Target</span><b id="hSvTarget">$0.00</b></div>
+          <div class="sv-block">
+            <div class="sv-row"><span>Savings target</span><b class="num" id="hSvTarget">$0.00</b></div>
+            <div class="tbar" id="hSvTbar" role="img" aria-label="Progress toward this month's savings target"><i style="width:0%"></i></div>
+            <div class="sv-row sub num"><span id="hSvTl"></span><span id="hSvTr"></span></div>
           </div>
+          <div class="sv-block">
+            <div class="sv-row"><span>Where your pay went</span><b class="num" id="hSvInc"></b></div>
+            <div class="split" id="hSvSplit" role="img" aria-label="This month's pay split into spent and saved"><i class="s-spent"></i><i class="s-saved"></i></div>
+            <div class="split-legend num">
+              <div><i class="dot-spent"></i><span>Spent</span><b id="hSvSpent">$0.00</b><em id="hSvSpentPct"></em></div>
+              <div><i class="dot-saved"></i><span>Saved</span><b id="hSvSaved">$0.00</b><em id="hSvSavedPct"></em></div>
+            </div>
+          </div>
+          <div class="proj" id="hSvStatus"></div>
         </div>
-        <div class="proj" id="hSvStatus"></div>
       </section>
 
       <section class="card slide" aria-label="Budget">
@@ -480,6 +510,7 @@ button.warnbox{cursor:pointer}
             <div class="bar" id="dbBar" style="width:100%"><i style="width:0%"></i></div>
           </div>
           <div class="list" id="dbTop" style="margin-top:6px"></div>
+          <button class="btn ghost" type="button" id="dbMore" style="width:100%;margin-top:10px;padding:11px 16px">See full budget</button>
         </div>
         <button class="warnbox over" type="button" id="dbWarn" hidden></button>
         <div id="budEmpty" hidden>
@@ -674,24 +705,31 @@ button.warnbox{cursor:pointer}
   <div class="page-top"><button type="button" data-back aria-label="Back"><i data-icon="chevLeft"></i></button><h1 id="svTitle">Savings</h1><span></span></div>
   <div class="page-body"><div class="wrap">
     <section class="card" aria-label="Savings this month">
-      <div class="svviz">
-        <div class="ring" style="width:148px;height:148px">
-          <svg id="svDonut" role="img" aria-label="Where this month's income went"></svg>
-          <div class="ring-c"><small>saved</small><b class="num" id="svCenter">–</b><small id="svCenterSub">&nbsp;</small></div>
+      <div class="sviz">
+          <div class="sv-hero">
+            <div><div class="eyebrow">Saved this month</div><div class="big num" id="svAmt">$0.00</div><div class="small muted num" id="svSub">&nbsp;</div></div>
+          </div>
+          <div class="sv-block">
+            <div class="sv-row"><span>Savings target</span><b class="num" id="svTarget">$0.00</b></div>
+            <div class="tbar" id="svTbar" role="img" aria-label="Progress toward this month's savings target"><i style="width:0%"></i></div>
+            <div class="sv-row sub num"><span id="svTl"></span><span id="svTr"></span></div>
+          </div>
+          <div class="sv-block">
+            <div class="sv-row"><span>Where your pay went</span><b class="num" id="svInc"></b></div>
+            <div class="split" id="svSplit" role="img" aria-label="This month's pay split into spent and saved"><i class="s-spent"></i><i class="s-saved"></i></div>
+            <div class="split-legend num">
+              <div><i class="dot-spent"></i><span>Spent</span><b id="svSpent">$0.00</b><em id="svSpentPct"></em></div>
+              <div><i class="dot-saved"></i><span>Saved</span><b id="svSaved">$0.00</b><em id="svSavedPct"></em></div>
+            </div>
+          </div>
+          <div class="proj" id="svStatus"></div>
         </div>
-        <div class="svlegend num">
-          <div><i style="background:var(--ring)"></i><span>Saved</span><b id="tSaved">$0.00</b></div>
-          <div><i style="background:var(--bar-out)"></i><span>Spent</span><b id="svSpent">$0.00</b></div>
-          <div><i class="tick"></i><span>Target</span><b id="tTarget">$170.00</b></div>
-        </div>
-      </div>
-      <div class="proj" id="svStatus"></div>
       <div class="stats num">
         <div><span>Projected</span><b id="svProj">–</b></div>
         <div><span>Vs. target</span><b id="svAhead">–</b></div>
         <div><span>Of target</span><b id="svPct">0%</b></div>
       </div>
-      <div class="small muted">Projected = income minus your budget. Whole circle = this month's income.</div>
+      <div class="small muted">Projected = income minus your budget.</div>
     </section>
   </div></div>
 </section>
@@ -1099,17 +1137,37 @@ $("dots").querySelectorAll("button").forEach((d, k) => d.addEventListener("click
   const c = $("carousel"), slide = c.children[k];
   c.scrollTo({ left: slide.offsetLeft - parseFloat(getComputedStyle(c).paddingLeft), behavior: calm() ? "auto" : "smooth" });
 }));
+// Savings picture used on the home card (prefix "hSv") and the Savings screen (prefix "sv"):
+// big amount saved, a bar toward the month's target, and a bar of where the pay went.
+function fillSavings(px, inc, sp, t) {
+  const $p = id => $(px + id), act = inc - sp, saved = Math.max(0, act), started = inc > 0 || sp > 0;
+  const amt = $p("Amt"); amt.textContent = started ? money(act) : "–"; amt.classList.toggle("neg", act < 0);
+  $p("Sub").textContent = inc > 0 ? `${Math.round(saved / inc * 100)}% of your ${money(inc)} pay` : "No paychecks entered yet";
+  // target bar
+  $p("Target").textContent = money(t);
+  const f = t > 0 ? Math.min(1, saved / t) : 0;
+  $p("Tbar").firstElementChild.style.width = (started ? f * 100 : 0) + "%";
+  const tl = $p("Tl"), tr = $p("Tr"); tl.replaceChildren(); tr.replaceChildren();
+  if (!started) { tl.textContent = "$0.00 saved"; tr.textContent = `${money(t)} to go`; }
+  else if (saved >= t - 0.005) { tl.append(el("span", { class: "hit", text: "Target reached" })); tr.textContent = saved - t < 0.005 ? "Exactly on target" : `+${money(saved - t)} extra`; }
+  else { tl.textContent = `${Math.round(f * 100)}% reached`; tr.textContent = `${money(t - saved)} to go`; }
+  // where the pay went
+  $p("Inc").textContent = inc > 0 ? money(inc) : "";
+  const [bs, bv] = $p("Split").children, spF = inc > 0 ? Math.min(1, sp / inc) : 0, svF = inc > 0 ? saved / inc : 0;
+  bs.style.flexBasis = (spF * 100) + "%"; bv.style.flexBasis = (svF * 100) + "%";
+  bs.style.display = spF > 0 ? "" : "none"; bv.style.display = svF > 0 ? "" : "none";
+  $p("Spent").textContent = money(sp); $p("Saved").textContent = money(saved);
+  $p("SpentPct").textContent = inc > 0 ? `${Math.round(spF * 100)}% of pay` : ""; $p("SavedPct").textContent = inc > 0 ? `${Math.round(svF * 100)}% of pay` : "";
+  // one-line summary
+  const st = $p("Status");
+  if (inc <= 0) { st.className = "proj none"; st.textContent = "Add this month's paychecks to see how much you're saving."; }
+  else if (act >= t - 0.005) { st.className = "proj"; st.textContent = act - t < 0.005 ? `You hit your ${money(t)} target exactly.` : `You beat your ${money(t)} target by ${money(act - t)}.`; }
+  else if (act > 0) { st.className = "proj short"; st.textContent = `${money(t - act)} more to reach your ${money(t)} target.`; }
+  else { st.className = "proj short"; st.textContent = `You've spent ${money(-act)} more than you earned this month.`; }
+}
 function renderHomeSavings(inc, sp, t) {
-  const act = inc - sp, started = inc > 0 || sp > 0;
   $("hSvTitle").textContent = `Savings in ${MONTHS[cur - 1]}`;
-  drawSavingsDonut($("hDonut"), 128, 16, inc, sp, t);
-  const c = $("hSvC"); c.textContent = started ? money(act) : "–"; c.className = "num" + (act < 0 ? " neg" : "");
-  $("hSvSub").textContent = inc > 0 ? `${Math.round(Math.max(0, act) / inc * 100)}% of income` : "\u00a0";
-  $("hSvSaved").textContent = money(Math.max(0, act)); $("hSvSpent").textContent = money(sp); $("hSvTarget").textContent = money(t);
-  const st = $("hSvStatus");
-  if (inc <= 0) { st.className = "proj none"; st.textContent = "Add this month's paychecks to see your savings."; }
-  else if (act >= t - 0.005) { st.className = "proj"; st.textContent = act - t < 0.005 ? `Right on your ${money(t)} target.` : `${money(act - t)} ahead of your ${money(t)} target.`; }
-  else { st.className = "proj short"; st.textContent = act > 0 ? `${money(t - act)} more to reach your ${money(t)} target.` : `Spending is above income. Target ${money(t)}.`; }
+  fillSavings("hSv", inc, sp, t);
 }
 
 /* ---------- home: header card with the spending pace chart ---------- */
@@ -1208,6 +1266,8 @@ function renderBudgetCard() {
   const b = budgetOf(cur), by = spentBy(cur), top = $("dbTop"); top.replaceChildren();
   const ranked = Object.entries(b).map(([c, v]) => [c, v, (by[c] || 0) / v]).sort((x, y) => y[2] - x[2]).slice(0, 3);
   for (const [c, v, f] of ranked) top.append(budgetRow(c, v, by[c] || 0, true));
+  const nCats = new Set([...Object.keys(b), ...Object.keys(by)]).size;
+  $("dbMore").textContent = nCats > 3 ? `See all ${nCats} categories` : "See full budget";
 }
 
 
@@ -1354,50 +1414,16 @@ function renderPay(inc) {
 /* ---------- savings page (like the SAVINGS block in Excel) ---------- */
 function renderSavings(inc, sp, t) {
   $("svTitle").textContent = `Savings in ${MONTHS[cur - 1]}`;
-  $("tTarget").textContent = money(t); $("svSpent").textContent = money(sp);
+  fillSavings("sv", inc, sp, t);
   const set = (id, text, cls) => { const e = $(id); e.textContent = text; e.className = cls || ""; };
-  const act = inc - sp, started = inc > 0 || sp > 0, hasB = hasBudget(cur);
-  drawSavingsDonut($("svDonut"), 148, 20, inc, sp, t);
-  const c = $("svCenter");
-  c.textContent = started ? money(act) : "–"; c.className = "num" + (act < 0 ? " neg" : "");
-  $("svCenterSub").textContent = inc > 0 ? `${Math.round(Math.max(0, act) / inc * 100)}% of income` : " ";
-  set("tSaved", money(Math.max(0, act)));
-  const st = $("svStatus");
-  if (inc <= 0) { st.className = "proj none"; st.textContent = "Add this month's paychecks to see how much you're saving."; }
-  else if (act >= t - 0.005) { st.className = "proj"; st.textContent = act - t < 0.005 ? `You hit your ${money(t)} target exactly.` : `You beat your ${money(t)} target by ${money(act - t)}.`; }
-  else if (act > 0) { st.className = "proj short"; st.textContent = `${money(t - act)} more to reach your ${money(t)} target.`; }
-  else { st.className = "proj short"; st.textContent = `You've spent more than you earned this month. Your target is ${money(t)}.`; }
+  const act = inc - sp, started = inc > 0 || sp > 0;
   if (inc <= 0) set("svProj", "Add pay", "dim");
-  else if (!hasB) set("svProj", "No budget", "dim");
+  else if (!hasBudget(cur)) set("svProj", "No budget", "dim");
   else { const proj = inc - budgetTotal(cur); set("svProj", money(proj), proj >= t - 0.005 ? "pos" : "neg"); }
   if (!started) set("svAhead", "–", "dim");
   else { const d = act - t; set("svAhead", d >= 0 ? `+${money(d)}` : `(${money(-d)})`, d >= 0 ? "pos" : "neg"); }
   const pct = t > 0 ? Math.max(0, act / t * 100) : 0;
   set("svPct", started ? Math.round(pct) + "%" : "0%", started ? (pct >= 99.995 ? "pos" : "") : "dim");
-}
-// Donut: the whole circle is the month's income. Green = saved, coral = spent,
-// black tick = where savings reach the target.
-function drawSavingsDonut(svg, size, stroke, inc, sp, t) {
-  svg.replaceChildren(); svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
-  const c = size / 2, r = c - stroke / 2 - 4, circ = 2 * Math.PI * r;
-  const arc = (from, len, color) => {
-    if (len <= 0.001) return;
-    svgEl(svg, "circle", { cx: c, cy: c, r, fill: "none", stroke: color, "stroke-width": stroke,
-      "stroke-dasharray": `${len * circ} ${circ}`, transform: `rotate(${-90 + from * 360} ${c} ${c})` });
-  };
-  svgEl(svg, "circle", { cx: c, cy: c, r, fill: "none", stroke: "var(--ring-track)", "stroke-width": stroke });
-  if (inc <= 0) return;
-  const savedF = Math.max(0, Math.min(1, (inc - sp) / inc)), spentF = 1 - savedF;
-  const gap = savedF > 0 && spentF > 0 ? Math.min(0.012, savedF / 3, spentF / 3) : 0;
-  arc(gap / 2, savedF - gap, "var(--ring)");
-  arc(savedF + gap / 2, spentF - gap, "var(--bar-out)");
-  if (t > 0) {
-    const a = 2 * Math.PI * Math.min(1, t / inc), r1 = r - stroke / 2 - 4, r2 = r + stroke / 2 + 4;
-    const pt = rr => [c + rr * Math.sin(a), c - rr * Math.cos(a)];
-    const [x1, y1] = pt(r1), [x2, y2] = pt(r2);
-    svgEl(svg, "line", { x1, y1, x2, y2, stroke: "var(--surface)", "stroke-width": 7, "stroke-linecap": "round" });
-    svgEl(svg, "line", { x1, y1, x2, y2, stroke: "var(--ink)", "stroke-width": 3.5, "stroke-linecap": "round" });
-  }
 }
 
 /* ---------- year-end projection ---------- */
@@ -1936,6 +1962,7 @@ function defaultDate() {
 }
 $("openSavings").addEventListener("click", () => openPage("pg-save"));
 $("bigMore").addEventListener("click", () => openPage("pg-exp"));
+$("dbMore").addEventListener("click", () => openPage("pg-budget"));
 
 // Add-expense sheet
 function openAdd() {

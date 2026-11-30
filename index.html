@@ -94,6 +94,8 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .dots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#C9D2CD;cursor:pointer;transition:width .25s, background-color .25s}
 .dots button[aria-current="true"]{width:22px;background:var(--ink)}
 .dots button.alert:not([aria-current="true"]){background:var(--amber)}
+.linkbtn.more svg{width:16px;height:16px}
+.linkbtn.more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:4px;padding:10px 0 0;border-top:1px solid var(--line);border-radius:0}
 .slide-head{display:flex;align-items:center;gap:12px;border:0;background:transparent;font:inherit;color:inherit;padding:0;width:100%;text-align:left;cursor:pointer}
 .slide-head h2{flex:1}
 .hsv{display:flex;align-items:center;gap:18px;flex:1}
@@ -137,6 +139,9 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .pace-legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
 .pace-legend i.area{height:10px;width:12px;border-radius:3px;background:rgba(25,168,116,.14)}
 .divider{height:1px;background:var(--line);margin:0 -18px}
+.slide .divider{margin-top:auto}
+.slide #budEmpty{margin:auto 0;text-align:center}
+.slide #budEmpty .row2{margin-top:4px}
 
 /* Tappable list rows */
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:14px 18px;width:100%;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -516,14 +521,6 @@ button.warnbox{cursor:pointer}
             <div class="tbar" id="hSvTbar" role="img" aria-label="Progress toward this month's savings target"><i style="width:0%"></i></div>
             <div class="sv-row sub num"><span id="hSvTl"></span><span id="hSvTr"></span></div>
           </div>
-          <div class="sv-block">
-            <div class="sv-row"><span>Where your pay went</span><b class="num" id="hSvInc"></b></div>
-            <div class="split" id="hSvSplit" role="img" aria-label="This month's pay split into spent and saved"><i class="s-spent"></i><i class="s-saved"></i></div>
-            <div class="split-legend num">
-              <div><i class="dot-spent"></i><span>Spent</span><b id="hSvSpent">$0.00</b><em id="hSvSpentPct"></em></div>
-              <div><i class="dot-saved"></i><span>Saved</span><b id="hSvSaved">$0.00</b><em id="hSvSavedPct"></em></div>
-            </div>
-          </div>
           <div class="proj" id="hSvStatus"></div>
         </div>
       </section>
@@ -542,7 +539,7 @@ button.warnbox{cursor:pointer}
             <div class="bar" id="dbBar" style="width:100%"><i style="width:0%"></i></div>
           </div>
           <div class="list" id="dbTop" style="margin-top:6px"></div>
-          <button class="btn ghost" type="button" id="dbMore" style="width:100%;margin-top:10px;padding:11px 16px">See full budget</button>
+          <button class="linkbtn more" type="button" id="dbMore">See full budget</button>
         </div>
         <button class="warnbox over" type="button" id="dbWarn" hidden></button>
         <div id="budEmpty" hidden>
@@ -1208,12 +1205,14 @@ function fillSavings(px, inc, sp, t) {
   else if (saved >= t - 0.005) { tl.append(el("span", { class: "hit", text: "Target reached" })); tr.textContent = saved - t < 0.005 ? "Exactly on target" : `+${money(saved - t)} extra`; }
   else { tl.textContent = `${Math.round(f * 100)}% reached`; tr.textContent = `${money(t - saved)} to go`; }
   // where the pay went
+  if ($p("Split")) {
   $p("Inc").textContent = inc > 0 ? money(inc) : "";
   const [bs, bv] = $p("Split").children, spF = inc > 0 ? Math.min(1, sp / inc) : 0, svF = inc > 0 ? saved / inc : 0;
   bs.style.flexBasis = (spF * 100) + "%"; bv.style.flexBasis = (svF * 100) + "%";
   bs.style.display = spF > 0 ? "" : "none"; bv.style.display = svF > 0 ? "" : "none";
   $p("Spent").textContent = money(sp); $p("Saved").textContent = money(saved);
   $p("SpentPct").textContent = inc > 0 ? `${Math.round(spF * 100)}% of pay` : ""; $p("SavedPct").textContent = inc > 0 ? `${Math.round(svF * 100)}% of pay` : "";
+  }
   // one-line summary
   const st = $p("Status");
   if (inc <= 0) { st.className = "proj none"; st.textContent = "Add this month's paychecks to see how much you're saving."; }
@@ -1320,10 +1319,10 @@ function renderBudgetCard() {
   $("dbBar").firstElementChild.style.width = Math.min(100, sp / total * 100) + "%";
   // the 3 budgeted categories closest to (or past) their limit
   const b = budgetOf(cur), by = spentBy(cur), top = $("dbTop"); top.replaceChildren();
-  const ranked = Object.entries(b).map(([c, v]) => [c, v, (by[c] || 0) / v]).sort((x, y) => y[2] - x[2]).slice(0, 3);
+  const ranked = Object.entries(b).map(([c, v]) => [c, v, (by[c] || 0) / v]).sort((x, y) => y[2] - x[2]).slice(0, 2);
   for (const [c, v, f] of ranked) top.append(budgetRow(c, v, by[c] || 0, true));
   const nCats = new Set([...Object.keys(b), ...Object.keys(by)]).size;
-  $("dbMore").textContent = nCats > 3 ? `See all ${nCats} categories` : "See full budget";
+  $("dbMore").replaceChildren(nCats > 2 ? `See all ${nCats} categories` : "See full budget", icon("chevRight"));
 }
 
 

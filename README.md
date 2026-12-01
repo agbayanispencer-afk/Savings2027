@@ -8,7 +8,7 @@ This repository is public, but it only holds the app's **code**. Every number yo
 
 That also means:
 
-- **Deleting the app icon from your home screen erases your entries.** Save a backup first (Backup tab, "Save a backup").
+- **Deleting the app icon from your home screen erases your entries.** Save a backup first (Plan tab, "Save a backup").
 - The app does not sync between devices. Each phone or browser keeps its own separate copy.
 
 ## Install it on your iPhone
@@ -20,13 +20,13 @@ That also means:
 
 ## Backups
 
-On the **Backup** tab:
+On the **Plan** tab, under **Your data**:
 
 - **Save a backup (.json)**: saves everything into one file. Choose **Save to Files**, then **iCloud Drive**.
 - **Export to spreadsheet (.csv)**: a monthly summary plus every expense, for Excel or Google Sheets.
 - **Restore from a backup**: pick a backup file. The app shows what is inside and asks before replacing anything.
 
-The Backup tab shows the date of your last backup and reminds you when it has been more than 30 days.
+The Plan tab shows the date of your last backup and reminds you when it has been more than 30 days.
 
 ## Files
 
@@ -40,9 +40,9 @@ The Backup tab shows the date of your last backup and reminds you when it has be
 ## Making a change later
 
 1. Edit the file you want to change (for example `index.html`).
-2. Open `sw.js` and raise the number on this line by one, for example `savings-v17` becomes `savings-v18`:
+2. Open `sw.js` and raise the number on this line by one, for example `savings-v18` becomes `savings-v19`:
    ```js
-   const CACHE = "savings-v17";
+   const CACHE = "savings-v18";
    ```
    This tells phones a new version exists. If you skip it, the phone keeps showing the old version.
 3. Commit the changes. GitHub Pages updates the site in a minute or two.

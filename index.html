@@ -154,6 +154,10 @@ svg.i{width:22px;height:22px;flex:none;display:block}
 .bbrow b{display:block;font-size:1.1rem;font-weight:800}
 .bbrow span:not(.ico){font-size:.8rem;color:var(--muted)}
 .bbwhy,.whynote{font-size:.88rem;font-weight:700;border-radius:12px;padding:10px 12px;background:var(--accent-soft);color:var(--accent)}
+.card.tight{padding-top:4px;padding-bottom:4px;gap:0}
+.wx{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none;padding:0;font:inherit;transition:width .2s}
+.wx svg{width:16px;height:16px}
+.wx.armed{width:auto;padding:0 12px;border-radius:99px;background:var(--bad);color:#fff;font-size:.8rem;font-weight:800}
 .wl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0}
 .wl + .wl{border-top:1px solid var(--line)}
 .wl .t{font-weight:700;overflow-wrap:anywhere}
@@ -2163,13 +2167,29 @@ function renderWishes() {
       acts.append(el("button", { class: "btn sm soft", type: "button", onclick: () => decide(w, "skipped") }, "Skip"),
         el("button", { class: "btn sm ghost", type: "button", onclick: () => decide(w, "bought") }, "Buy"));
     } else acts.append(el("button", { class: "btn sm soft", type: "button", onclick: () => decide(w, "skipped") }, "Skip now"));
+    acts.append(wishDel(w));
     box.append(el("div", { class: "wl" }, el("span", { class: "ico sm" }, icon("hourglass")),
       el("div", {}, el("div", { class: "t", text: `${w.name} · ${money(w.price)}` }), el("div", { class: "s" + (ready ? " ready" : ""), text: ready ? "48 hours are up. Still want it?" : `Decide in ${Math.ceil(left / 3600000)} h` })), acts));
   }
   for (const w of decided) {
     box.append(el("div", { class: "wl decided" }, el("span", { class: "ico sm", style: w.status === "skipped" ? "background:var(--good-soft);color:var(--good)" : "" }, icon(w.status === "skipped" ? "check" : "cart")),
-      el("div", {}, el("div", { class: "t", text: `${w.name} · ${money(w.price)}` }), el("div", { class: "s", text: w.status === "skipped" ? `Skipped · ${money(w.price)} kept` : "Bought" })), el("span")));
+      el("div", {}, el("div", { class: "t", text: `${w.name} · ${money(w.price)}` }), el("div", { class: "s", text: w.status === "skipped" ? `Skipped · ${money(w.price)} kept` : "Bought" })), wishDel(w)));
   }
+}
+// Delete button for a waiting-list item: first tap arms it (red "Delete?"), second tap removes it.
+function wishDel(w) {
+  const b = el("button", { class: "wx", type: "button", "aria-label": `Delete ${w.name} from the waiting list` }, icon("x"));
+  b.addEventListener("click", () => {
+    if (!b.classList.contains("armed")) {
+      b.classList.add("armed"); b.replaceChildren("Delete?");
+      b._t = setTimeout(() => { if (b.isConnected) { b.classList.remove("armed"); b.replaceChildren(icon("x")); } }, 3500);
+      return;
+    }
+    clearTimeout(b._t);
+    S.motive.wishes = S.motive.wishes.filter(x => x.id !== w.id);
+    persist(); toast(`Removed ${w.name} from the waiting list`); renderAll();
+  });
+  return b;
 }
 function decide(w, status) {
   w.status = status; w.decided = ymd(new Date()); persist();
